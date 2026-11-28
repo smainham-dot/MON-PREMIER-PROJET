@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mon premier site</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 700px;
+      margin: 50px auto;
+      padding: 20px;
+      background: #f4f1ec;
+      color: #222;
+      line-height: 1.6;
+    }
+    h1 { color: #c2552d; }
+    .carte {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Bienvenue sur mon site !</h1>
+  <p>Ceci est mon tout premier site web, créé avec GitHub.</p>
+
+  <div class="carte">
+    <h2>Qui suis-je ?</h2>
+    <p>Écris ici quelques mots sur toi.</p>
+  </div>
+
+  <div class="carte">
+    <h2>Mes passions</h2>
+    <p>Parle ici de ce que tu aimes.</p>
+  </div>
+</body>
+</html>
