@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Huiles essentielles</title>
+  <style>
+    /* ===== Couleurs du site (modifiables ici) ===== */
+    :root {
+      --fond: #f4f1ec;
+      --carte: #ffffff;
+      --texte: #222222;
+      --doux: #666666;
+      --accent: #5a7d4f;      /* vert sauge */
+      --accent-clair: #e6eee2;
+      --alerte: #b5452b;
+      --alerte-clair: #fbe9e4;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+      background: var(--fond);
+      color: var(--texte);
+      line-height: 1.6;
+    }
+
+    a { color: var(--accent); }
+
+    header { text-align: center; margin: 30px 0 10px; }
+    h1 { color: var(--accent); margin-bottom: 0; }
+    .sous-titre { color: var(--doux); margin-top: 4px; }
+
+    nav {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin: 20px 0 10px;
+    }
+    nav a {
+      text-decoration: none; background: var(--carte); padding: 6px 14px;
+      border-radius: 20px; font-size: 0.95em;
+    }
+    nav a:hover { background: var(--accent-clair); }
+
+    section { margin-top: 40px; }
+    h2 { color: var(--accent); border-bottom: 2px solid var(--accent-clair); padding-bottom: 4px; }
+
+    .carte {
+      background: var(--carte);
+      padding: 18px 20px;
+      border-radius: 12px;
+      margin-top: 16px;
+    }
+
+    /* ===== Fiches des huiles ===== */
+    #recherche {
+      width: 100%; padding: 10px 14px; font-size: 1em;
+      border: 1px solid #ccc; border-radius: 10px; margin-top: 10px;
+    }
+    .grille {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .fiche { margin-top: 0; display: flex; flex-direction: column; }
+    .fiche h3 { margin: 0; }
+    .latin { font-style: italic; color: var(--doux); margin: 0 0 8px; font-size: 0.95em; }
+    .etiquettes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+    .etiquette {
+      background: var(--accent-clair); color: var(--accent);
+      font-size: 0.8em; padding: 2px 10px; border-radius: 12px;
+    }
+    .fiche ul { padding-left: 18px; margin: 4px 0 8px; }
+    .prudence {
+      margin-top: auto; background: var(--alerte-clair); color: var(--alerte);
+      padding: 8px 10px; border-radius: 8px; font-size: 0.9em;
+    }
+    #aucun { color: var(--doux); display: none; }
+    .photo {
+      margin: -18px -20px 12px; height: 160px; border-radius: 12px 12px 0 0;
+      background: var(--accent-clair); display: flex; align-items: center; justify-content: center;
+      font-size: 3em; overflow: hidden; position: relative;
+    }
+    .photo img { width: 100%; height: 100%; object-fit: cover; }
+    .credit {
+      position: absolute; right: 6px; bottom: 4px; font-size: 0.7em;
+      background: rgba(0,0,0,0.5); color: #fff; padding: 1px 6px; border-radius: 6px; text-decoration: none;
+    }
+
+    /* ===== Boutons (filtres des recettes, quiz) ===== */
+    .filtres { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .bouton {
+      border: 1px solid var(--accent); background: var(--carte); color: var(--accent);
+      padding: 6px 14px; border-radius: 20px; font-size: 0.95em; cursor: pointer;
+    }
+    .bouton:hover, .bouton.actif { background: var(--accent); color: #fff; }
+
+    /* ===== Recettes ===== */
+    .recette h3 { margin: 0 0 4px; }
+    .recette .categorie { font-size: 0.85em; color: var(--doux); margin: 0 0 8px; }
+    .recette ul { padding-left: 18px; margin: 4px 0 8px; }
+    .recette .methode { margin: 0 0 8px; }
+
+    /* ===== Quiz ===== */
+    .progression { color: var(--doux); font-size: 0.9em; margin: 0; }
+    #quiz-question { font-size: 1.15em; font-weight: bold; margin: 6px 0 14px; }
+    .reponses { display: grid; gap: 10px; }
+    .reponse {
+      text-align: left; padding: 10px 14px; font-size: 1em; cursor: pointer;
+      border: 1px solid #ccc; border-radius: 10px; background: var(--carte); color: var(--texte);
+    }
+    .reponse:hover:enabled { border-color: var(--accent); }
+    .reponse.juste { background: var(--accent-clair); border-color: var(--accent); }
+    .reponse.faux { background: var(--alerte-clair); border-color: var(--alerte); }
+    #quiz-explication { margin: 14px 0 0; padding: 10px 12px; border-radius: 8px; background: var(--fond); display: none; }
+    #quiz-suivant { margin-top: 14px; display: none; }
+    .score { text-align: center; font-size: 1.2em; }
+    .score strong { font-size: 2em; color: var(--accent); }
+
+    /* ===== Calculateur ===== */
+    .calcul { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .calcul label { display: block; font-weight: bold; margin-bottom: 4px; }
+    .calcul input, .calcul select {
+      width: 100%; padding: 8px 10px; font-size: 1em;
+      border: 1px solid #ccc; border-radius: 8px;
+    }
+    .resultat {
+      margin-top: 16px; background: var(--accent-clair); border-radius: 10px;
+      padding: 14px; text-align: center; font-size: 1.1em;
+    }
+    .resultat strong { font-size: 1.6em; color: var(--accent); }
+    .petit { font-size: 0.85em; color: var(--doux); }
+
+    /* ===== Tableaux ===== */
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+    th { color: var(--accent); }
+
+    .avertissement {
+      background: var(--alerte-clair); border-left: 4px solid var(--alerte);
+    }
+
+    footer { text-align: center; margin-top: 50px; color: var(--doux); font-size: 0.9em; }
+
+    @media (max-width: 600px) {
+      .calcul { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🌿 Les huiles essentielles</h1>
+    <p class="sous-titre">Ma passion : fiches, conseils d'utilisation et calculateur de dilution</p>
+  </header>
+
+  <nav>
+    <a href="index.html">← Accueil</a>
+    <a href="#bases">Les bases</a>
+    <a href="#fiches">Fiches</a>
+    <a href="#recettes">Recettes</a>
+    <a href="#calculateur">Calculateur</a>
+    <a href="#quiz">Quiz</a>
+    <a href="#utilisation">Utilisation</a>
+    <a href="#precautions">Précautions</a>
+  </nav>
+
+  <!-- ===================== LES BASES ===================== -->
+  <section id="bases">
+    <h2>Les bases</h2>
+    <div class="carte">
+      <p>Une <strong>huile essentielle</strong> est un extrait aromatique très concentré, tiré d'une plante
+        le plus souvent par <strong>distillation à la vapeur d'eau</strong>. Pour les agrumes, on l'obtient
+        par <strong>expression à froid</strong> des zestes.</p>
+      <p><strong>Une huile de qualité se reconnaît à son étiquette :</strong></p>
+      <ul>
+        <li>le <strong>nom latin</strong> de la plante (ex. <em>Lavandula angustifolia</em>) ;</li>
+        <li>la <strong>partie distillée</strong> (fleur, feuille, écorce…) ;</li>
+        <li>le <strong>chémotype</strong> (CT), la molécule dominante, important pour le thym ou le romarin ;</li>
+        <li>les mentions <strong>HEBBD / HECT</strong>, bio, 100 % pure et naturelle.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ===================== FICHES ===================== -->
+  <section id="fiches">
+    <h2>Fiches des huiles</h2>
+    <input id="recherche" type="search"
+           placeholder="Rechercher une huile ou un usage (ex. sommeil, digestion, peau…)">
+    <div class="grille" id="grille"></div>
+    <p id="aucun">Aucune huile ne correspond à votre recherche.</p>
+  </section>
+
+  <!-- ===================== RECETTES ===================== -->
+  <section id="recettes">
+    <h2>Recettes</h2>
+    <p>Des recettes simples pour les adultes. Relisez les précautions de chaque huile avant de commencer.</p>
+    <div class="filtres" id="filtres"></div>
+    <div class="grille" id="grille-recettes"></div>
+  </section>
+
+  <!-- ===================== CALCULATEUR ===================== -->
+  <section id="calculateur">
+    <h2>Calculateur de dilution</h2>
+    <div class="carte">
+      <p>Combien de gouttes d'huile essentielle ajouter dans votre huile végétale ?</p>
+      <div class="calcul">
+        <div>
+          <label for="volume">Volume d'huile végétale (ml)</label>
+          <input id="volume" type="number" min="1" max="500" value="10">
+        </div>
+        <div>
+          <label for="usage">Usage</label>
+          <select id="usage">
+            <option value="1">Visage / peau sensible : 1 %</option>
+            <option value="3" selected>Massage du corps : 3 %</option>
+            <option value="5">Zone localisée (muscles) : 5 %</option>
+            <option value="10">Petite zone ponctuelle : 10 %</option>
+          </select>
+        </div>
+      </div>
+      <div class="resultat" id="resultat"></div>
+      <p class="petit">Calcul basé sur 1 ml d'huile essentielle ≈ 20 gouttes (la taille d'une goutte
+        dépend du flacon). Pour les enfants de plus de 6 ans, divisez les doses par deux.</p>
+    </div>
+  </section>
+
+  <!-- ===================== QUIZ ===================== -->
+  <section id="quiz">
+    <h2>Quiz : testez vos connaissances</h2>
+    <div class="carte" id="quiz-carte">
+      <p class="progression" id="quiz-progression"></p>
+      <p id="quiz-question"></p>
+      <div class="reponses" id="quiz-reponses"></div>
+      <p id="quiz-explication"></p>
+      <button class="bouton" id="quiz-suivant">Question suivante →</button>
+    </div>
+  </section>
+
+  <!-- ===================== UTILISATION ===================== -->
+  <section id="utilisation">
+    <h2>Modes d'utilisation</h2>
+    <div class="carte">
+      <table>
+        <tr><th>Voie</th><th>Comment faire</th></tr>
+        <tr><td>💨 Diffusion</td><td>15 à 20 minutes maximum, dans une pièce aérée, jamais en continu.</td></tr>
+        <tr><td>🖐️ Peau</td><td>Toujours diluer dans une huile végétale (amande douce, jojoba…). Voir le calculateur.</td></tr>
+        <tr><td>👃 Inhalation</td><td>2 gouttes sur un mouchoir, ou quelques gouttes dans un bol d'eau chaude.</td></tr>
+        <tr><td>🛁 Bain</td><td>Mélanger d'abord à une base (gel douche, lait) : les huiles ne se mélangent pas à l'eau.</td></tr>
+        <tr><td>💊 Voie orale</td><td>Uniquement sur conseil d'un professionnel (pharmacien, médecin, aromathérapeute).</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===================== PRÉCAUTIONS ===================== -->
+  <section id="precautions">
+    <h2>⚠️ Précautions</h2>
+    <div class="carte avertissement">
+      <ul>
+        <li>Les huiles sont <strong>déconseillées aux femmes enceintes ou allaitantes, aux bébés et aux enfants
+          de moins de 6 ans</strong>, et aux personnes épileptiques ou asthmatiques, sauf avis médical.</li>
+        <li>Faites un <strong>test cutané</strong> dans le pli du coude 24 h avant la première utilisation.</li>
+        <li>Gardez-les loin des <strong>yeux</strong> et des muqueuses. Si une huile touche l'œil, rincez avec une
+          <strong>huile végétale</strong>, pas avec de l'eau.</li>
+        <li>Les <strong>agrumes</strong> sont photosensibilisants : pas de soleil après les avoir appliqués sur la peau.</li>
+        <li>Certaines huiles sont <strong>dermocaustiques</strong> (cannelle, girofle, origan) : il faut les diluer fortement.</li>
+        <li>Rangez les flacons hors de portée des enfants et des animaux.</li>
+        <li>Les huiles essentielles <strong>ne remplacent pas un traitement médical</strong>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    Ce site est fait par passion, à titre informatif. En cas de doute, demandez conseil à un professionnel de santé.
+  </footer>
+
+  <script>
+    // ===== Liste des huiles =====
+    // Pour ajouter une huile, copiez un bloc { ... } et modifiez son contenu.
+    const huiles = [
+      {
+        nom: "Lavande vraie",
+        wiki: "Lavandula_angustifolia",          // page Wikipédia (anglais) pour la photo
+        emoji: "💜",
+        latin: "Lavandula angustifolia",
+        partie: "Sommités fleuries",
+        etiquettes: ["sommeil", "stress", "peau"],
+        usages: ["Détente et endormissement", "Petites brûlures et coups de soleil", "Piqûres d'insectes"],
+        prudence: "L'une des huiles les mieux tolérées. Éviter pendant les 3 premiers mois de grossesse."
+      },
+      {
+        nom: "Tea tree (arbre à thé)",
+        wiki: "Melaleuca_alternifolia",          // page Wikipédia (anglais) pour la photo
+        emoji: "🌳",
+        latin: "Melaleuca alternifolia",
+        partie: "Feuilles",
+        etiquettes: ["peau", "défenses"],
+        usages: ["Boutons et imperfections", "Petites plaies", "Mycoses de la peau et des ongles"],
+        prudence: "Peut irriter les peaux sensibles : toujours diluer."
+      },
+      {
+        nom: "Ravintsara",
+        wiki: "Cinnamomum_camphora",          // page Wikipédia (anglais) pour la photo
+        emoji: "🍃",
+        latin: "Cinnamomum camphora CT cinéole",
+        partie: "Feuilles",
+        etiquettes: ["défenses", "hiver", "fatigue"],
+        usages: ["Soutien des défenses naturelles", "Rhumes et coups de froid", "Fatigue passagère"],
+        prudence: "Déconseillée aux asthmatiques et aux enfants de moins de 6 ans."
+      },
+      {
+        nom: "Menthe poivrée",
+        wiki: "Peppermint",          // page Wikipédia (anglais) pour la photo
+        emoji: "🌱",
+        latin: "Mentha x piperita",
+        partie: "Parties aériennes",
+        etiquettes: ["digestion", "tête", "nausées"],
+        usages: ["Maux de tête (1 goutte diluée sur les tempes)", "Nausées, mal des transports", "Digestion difficile"],
+        prudence: "Très puissante. Interdite aux enfants de moins de 6 ans, aux femmes enceintes et aux épileptiques. Jamais sur une grande surface de peau."
+      },
+      {
+        nom: "Eucalyptus radié",
+        wiki: "Eucalyptus_radiata",          // page Wikipédia (anglais) pour la photo
+        emoji: "🌿",
+        latin: "Eucalyptus radiata",
+        partie: "Feuilles",
+        etiquettes: ["respiration", "hiver"],
+        usages: ["Nez bouché, sinus", "Toux grasse", "Assainir l'air en diffusion"],
+        prudence: "Déconseillée aux asthmatiques. Préférer l'eucalyptus radié au globuleux pour toute la famille."
+      },
+      {
+        nom: "Citron",
+        wiki: "Lemon",          // page Wikipédia (anglais) pour la photo
+        emoji: "🍋",
+        latin: "Citrus limon",
+        partie: "Zeste (expression à froid)",
+        etiquettes: ["digestion", "maison", "air"],
+        usages: ["Digestion", "Purifier l'air en diffusion", "Ménage naturel"],
+        prudence: "Photosensibilisante : pas de soleil pendant 12 h après application sur la peau."
+      },
+      {
+        nom: "Petit grain bigarade",
+        wiki: "Bitter_orange",          // page Wikipédia (anglais) pour la photo
+        emoji: "🍊",
+        latin: "Citrus aurantium (feuilles)",
+        partie: "Feuilles",
+        etiquettes: ["stress", "sommeil"],
+        usages: ["Anxiété, nervosité", "Troubles du sommeil", "Massage relaxant du plexus"],
+        prudence: "Bien tolérée. Contrairement au zeste, elle n'est pas photosensibilisante."
+      },
+      {
+        nom: "Gaulthérie couchée",
+        wiki: "Gaultheria_procumbens",          // page Wikipédia (anglais) pour la photo
+        emoji: "🍒",
+        latin: "Gaultheria procumbens",
+        partie: "Feuilles",
+        etiquettes: ["muscles", "articulations"],
+        usages: ["Douleurs musculaires", "Préparation et récupération sportive", "Douleurs articulaires"],
+        prudence: "Contient du salicylate de méthyle : interdite en cas d'allergie à l'aspirine ou de traitement anticoagulant."
+      },
+      {
+        nom: "Géranium rosat",
+        wiki: "Pelargonium_graveolens",          // page Wikipédia (anglais) pour la photo
+        emoji: "🌸",
+        latin: "Pelargonium graveolens",
+        partie: "Feuilles",
+        etiquettes: ["peau", "circulation"],
+        usages: ["Soin de la peau (rides, imperfections)", "Petites coupures (aide à stopper les saignements)", "Répulsif anti-moustiques"],
+        prudence: "Bien tolérée une fois diluée. Éviter pendant la grossesse."
+      },
+      {
+        nom: "Romarin à cinéole",
+        wiki: "Rosemary",          // page Wikipédia (anglais) pour la photo
+        emoji: "🌿",
+        latin: "Rosmarinus officinalis CT cinéole",
+        partie: "Sommités fleuries",
+        etiquettes: ["respiration", "fatigue", "concentration"],
+        usages: ["Concentration et fatigue intellectuelle", "Encombrement respiratoire", "Cuir chevelu"],
+        prudence: "Ne pas confondre avec les autres chémotypes (camphre, verbénone). Déconseillée aux épileptiques."
+      },
+      {
+        nom: "Camomille romaine",
+        wiki: "Chamaemelum_nobile",          // page Wikipédia (anglais) pour la photo
+        emoji: "🌼",
+        latin: "Chamaemelum nobile",
+        partie: "Fleurs",
+        etiquettes: ["stress", "sommeil", "peau"],
+        usages: ["Chocs émotionnels, stress intense", "Préparation au sommeil", "Peaux irritées"],
+        prudence: "Très douce, mais assez chère : quelques gouttes suffisent."
+      },
+      {
+        nom: "Clou de girofle",
+        wiki: "Clove",          // page Wikipédia (anglais) pour la photo
+        emoji: "🌰",
+        latin: "Syzygium aromaticum",
+        partie: "Boutons floraux",
+        etiquettes: ["dents", "défenses"],
+        usages: ["Mal de dents passager (en attendant le dentiste)", "Soins de la bouche"],
+        prudence: "Dermocaustique : toujours très diluée. Interdite aux enfants et pendant la grossesse."
+      }
+    ];
+
+    // ===== Affichage des fiches =====
+    const grille = document.getElementById("grille");
+    const recherche = document.getElementById("recherche");
+    const aucun = document.getElementById("aucun");
+
+    // Enlève les accents pour que "digestion" trouve aussi "Digestion", "eucalyptus" trouve "Eucalyptus", etc.
+    function simplifier(texte) {
+      return texte.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+    }
+
+    function afficherFiches() {
+      const mot = simplifier(recherche.value.trim());
+      grille.innerHTML = "";
+      let nombre = 0;
+
+      huiles.forEach(function (h) {
+        const tout = simplifier([h.nom, h.latin, h.partie, h.etiquettes.join(" "), h.usages.join(" ")].join(" "));
+        if (mot && !tout.includes(mot)) return;
+        nombre++;
+
+        const fiche = document.createElement("div");
+        fiche.className = "carte fiche";
+        fiche.innerHTML =
+          '<div class="photo">' + h.emoji + "</div>" +
+          "<h3>" + h.nom + "</h3>" +
+          '<p class="latin">' + h.latin + " · " + h.partie + "</p>" +
+          '<div class="etiquettes">' +
+            h.etiquettes.map(function (e) { return '<span class="etiquette">' + e + "</span>"; }).join("") +
+          "</div>" +
+          "<ul>" + h.usages.map(function (u) { return "<li>" + u + "</li>"; }).join("") + "</ul>" +
+          '<div class="prudence">⚠️ ' + h.prudence + "</div>";
+        grille.appendChild(fiche);
+        chargerPhoto(h, fiche.querySelector(".photo"));
+      });
+
+      aucun.style.display = nombre === 0 ? "block" : "none";
+    }
+
+    // ===== Photos des plantes =====
+    // Les photos viennent de Wikipédia (images libres de droits). Elles sont chargées par le navigateur
+    // du visiteur. Si une photo ne charge pas, l'emoji reste affiché à la place.
+    const photos = {}; // mémorise les réponses pour ne pas redemander la même photo
+
+    function chargerPhoto(h, cadre) {
+      if (!photos[h.wiki]) {
+        photos[h.wiki] = fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + h.wiki)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .catch(function () { return null; });
+      }
+      photos[h.wiki].then(function (infos) {
+        if (!infos || !infos.thumbnail) return;
+        const img = document.createElement("img");
+        img.src = infos.thumbnail.source;
+        img.alt = "Photo : " + h.latin;
+        img.onload = function () {
+          cadre.textContent = "";
+          cadre.appendChild(img);
+          const credit = document.createElement("a");
+          credit.className = "credit";
+          credit.href = "https://en.wikipedia.org/wiki/" + h.wiki;
+          credit.target = "_blank";
+          credit.rel = "noopener";
+          credit.textContent = "Photo : Wikipédia";
+          cadre.appendChild(credit);
+        };
+      });
+    }
+
+    recherche.addEventListener("input", afficherFiches);
+    afficherFiches();
+
+    // ===== Recettes =====
+    // Pour ajouter une recette, copiez un bloc { ... } et modifiez-le.
+    // "categorie" doit être l'une de : Sommeil, Stress, Rhume, Bien-être, Peau, Maison.
+    const recettes = [
+      {
+        titre: "Diffusion pour bien dormir",
+        categorie: "Sommeil",
+        ingredients: ["2 gouttes de lavande vraie", "2 gouttes de petit grain bigarade"],
+        methode: "Diffuser 15 minutes dans la chambre, puis éteindre le diffuseur avant de se coucher."
+      },
+      {
+        titre: "Huile de massage du soir",
+        categorie: "Sommeil",
+        ingredients: ["10 ml d'huile végétale (amande douce)", "3 gouttes de lavande vraie", "3 gouttes de petit grain bigarade"],
+        methode: "Mélanger dans un petit flacon. Masser quelques gouttes sur le plexus solaire et l'intérieur des poignets au coucher."
+      },
+      {
+        titre: "Mouchoir anti-stress",
+        categorie: "Stress",
+        ingredients: ["1 goutte de petit grain bigarade", "1 goutte de camomille romaine (ou de lavande vraie)"],
+        methode: "Déposer sur un mouchoir et respirer profondément 3 fois, aussi souvent que nécessaire dans la journée."
+      },
+      {
+        titre: "Inhalation nez bouché",
+        categorie: "Rhume",
+        ingredients: ["1 bol d'eau très chaude (non bouillante)", "2 gouttes d'eucalyptus radié", "1 goutte de ravintsara"],
+        methode: "Se pencher au-dessus du bol, une serviette sur la tête, yeux fermés. Respirer 5 à 10 minutes, 2 à 3 fois par jour. Pas pour les asthmatiques."
+      },
+      {
+        titre: "Massage de la poitrine",
+        categorie: "Rhume",
+        ingredients: ["10 ml d'huile végétale", "3 gouttes de ravintsara", "3 gouttes d'eucalyptus radié"],
+        methode: "Masser la poitrine et le haut du dos matin et soir, pendant 3 à 5 jours."
+      },
+      {
+        titre: "Diffusion « défenses de l'hiver »",
+        categorie: "Rhume",
+        ingredients: ["3 gouttes de ravintsara", "2 gouttes de citron"],
+        methode: "Diffuser 15 minutes, 2 à 3 fois par jour, dans une pièce aérée et sans personne fragile."
+      },
+      {
+        titre: "Coup de pouce mal de tête",
+        categorie: "Bien-être",
+        ingredients: ["1 goutte de menthe poivrée", "4 gouttes d'huile végétale"],
+        methode: "Mélanger au creux de la main et masser les tempes et la nuque, loin des yeux. Adultes uniquement."
+      },
+      {
+        titre: "Huile des muscles fatigués",
+        categorie: "Bien-être",
+        ingredients: ["10 ml d'huile végétale (arnica ou amande douce)", "5 gouttes de gaulthérie couchée", "5 gouttes de lavande vraie"],
+        methode: "Masser la zone douloureuse 2 à 3 fois par jour. Pas en cas d'allergie à l'aspirine ou de traitement anticoagulant."
+      },
+      {
+        titre: "Soin express bouton",
+        categorie: "Peau",
+        ingredients: ["1 goutte de tea tree", "1 goutte d'huile végétale (jojoba)"],
+        methode: "Mélanger et appliquer sur le bouton avec un coton-tige, matin et soir, pendant 2 à 3 jours."
+      },
+      {
+        titre: "Huile après-piqûre",
+        categorie: "Peau",
+        ingredients: ["1 goutte de lavande vraie", "1 goutte d'huile végétale"],
+        methode: "Appliquer sur la piqûre dès que possible, à renouveler 3 ou 4 fois dans la journée."
+      },
+      {
+        titre: "Spray nettoyant multi-usage",
+        categorie: "Maison",
+        ingredients: ["250 ml de vinaigre blanc", "250 ml d'eau", "10 gouttes de citron", "10 gouttes de tea tree"],
+        methode: "Mélanger dans un vaporisateur et bien agiter avant chaque usage. Ne pas utiliser sur le marbre ni la pierre naturelle."
+      },
+      {
+        titre: "Diffusion anti-moustiques",
+        categorie: "Maison",
+        ingredients: ["3 gouttes de géranium rosat", "2 gouttes de citron"],
+        methode: "Diffuser 15 minutes en début de soirée, fenêtres fermées ensuite."
+      },
+      {
+        titre: "Air frais et purifié",
+        categorie: "Maison",
+        ingredients: ["3 gouttes de citron", "2 gouttes d'eucalyptus radié"],
+        methode: "Diffuser 15 minutes après avoir aéré la pièce, idéal après un rhume dans la maison."
+      }
+    ];
+
+    const filtres = document.getElementById("filtres");
+    const grilleRecettes = document.getElementById("grille-recettes");
+    const categories = ["Toutes"];
+    recettes.forEach(function (r) { if (!categories.includes(r.categorie)) categories.push(r.categorie); });
+    let categorieChoisie = "Toutes";
+
+    function afficherRecettes() {
+      // Boutons de filtre
+      filtres.innerHTML = "";
+      categories.forEach(function (c) {
+        const b = document.createElement("button");
+        b.className = "bouton" + (c === categorieChoisie ? " actif" : "");
+        b.textContent = c;
+        b.onclick = function () { categorieChoisie = c; afficherRecettes(); };
+        filtres.appendChild(b);
+      });
+
+      // Cartes de recettes
+      grilleRecettes.innerHTML = "";
+      recettes.forEach(function (r) {
+        if (categorieChoisie !== "Toutes" && r.categorie !== categorieChoisie) return;
+        const carte = document.createElement("div");
+        carte.className = "carte recette";
+        carte.innerHTML =
+          "<h3>" + r.titre + "</h3>" +
+          '<p class="categorie">' + r.categorie + "</p>" +
+          "<ul>" + r.ingredients.map(function (i) { return "<li>" + i + "</li>"; }).join("") + "</ul>" +
+          '<p class="methode">' + r.methode + "</p>";
+        grilleRecettes.appendChild(carte);
+      });
+    }
+    afficherRecettes();
+
+    // ===== Quiz =====
+    // "bonne" = numéro de la bonne réponse (0 pour la première, 1 pour la deuxième…).
+    const questions = [
+      {
+        question: "Une goutte d'huile essentielle tombe dans l'œil. Que faut-il faire ?",
+        choix: ["Rincer abondamment à l'eau", "Rincer avec une huile végétale", "Frotter doucement", "Attendre que ça passe"],
+        bonne: 1,
+        explication: "Les huiles essentielles ne se mélangent pas à l'eau. Une huile végétale les dilue et les retire. Consultez un médecin si la gêne persiste."
+      },
+      {
+        question: "Laquelle de ces huiles est photosensibilisante ?",
+        choix: ["Lavande vraie", "Tea tree", "Citron", "Eucalyptus radié"],
+        bonne: 2,
+        explication: "Les huiles d'agrumes obtenues à partir des zestes (citron, bergamote…) peuvent provoquer des taches au soleil."
+      },
+      {
+        question: "Combien de temps diffuser une huile essentielle, au maximum, en une fois ?",
+        choix: ["15 à 20 minutes", "1 heure", "Toute la nuit", "Il n'y a pas de limite"],
+        bonne: 0,
+        explication: "Une diffusion courte et répétée, dans une pièce aérée, suffit et évite les irritations."
+      },
+      {
+        question: "En général, à partir de quel âge peut-on utiliser les huiles essentielles sans avis médical ?",
+        choix: ["Dès la naissance", "1 an", "6 ans", "18 ans"],
+        bonne: 2,
+        explication: "Avant 6 ans, la plupart des huiles sont déconseillées sans l'avis d'un professionnel."
+      },
+      {
+        question: "Comment obtient-on la plupart des huiles essentielles d'agrumes ?",
+        choix: ["Par distillation", "Par expression à froid des zestes", "Par macération dans l'huile", "Par séchage au soleil"],
+        bonne: 1,
+        explication: "On presse les zestes à froid. Les autres plantes sont le plus souvent distillées à la vapeur d'eau."
+      },
+      {
+        question: "Sur une étiquette, que signifie « CT » ?",
+        choix: ["Certifié transparent", "Chémotype", "Concentration totale", "Culture traditionnelle"],
+        bonne: 1,
+        explication: "Le chémotype indique la molécule dominante. Deux romarins de chémotypes différents n'ont pas les mêmes effets !"
+      },
+      {
+        question: "La gaulthérie couchée est interdite en cas d'allergie à…",
+        choix: ["l'aspirine", "le pollen", "le lait", "la pénicilline"],
+        bonne: 0,
+        explication: "Elle contient du salicylate de méthyle, une molécule proche de l'aspirine."
+      },
+      {
+        question: "Comment ajouter une huile essentielle à son bain ?",
+        choix: ["Directement dans l'eau", "Mélangée d'abord à une base (gel douche, lait)", "Dans l'eau froide seulement", "On ne peut jamais"],
+        bonne: 1,
+        explication: "Versée directement, elle flotte à la surface et peut irriter la peau."
+      },
+      {
+        question: "Combien de gouttes d'huile essentielle pour 10 ml d'huile végétale à 3 % ?",
+        choix: ["1 goutte", "6 gouttes", "15 gouttes", "30 gouttes"],
+        bonne: 1,
+        explication: "10 ml × 3 % = 0,3 ml, et 1 ml ≈ 20 gouttes, donc environ 6 gouttes. Utilisez le calculateur !"
+      },
+      {
+        question: "Quel est le nom latin de la lavande vraie ?",
+        choix: ["Lavandula angustifolia", "Lavandula stoechas", "Mentha piperita", "Lavandula latifolia"],
+        bonne: 0,
+        explication: "Lavandula latifolia est la lavande aspic, et Lavandula stoechas la lavande papillon : elles n'ont pas les mêmes propriétés."
+      }
+    ];
+
+    let numero = 0;
+    let score = 0;
+    const qProgression = document.getElementById("quiz-progression");
+    const qQuestion = document.getElementById("quiz-question");
+    const qReponses = document.getElementById("quiz-reponses");
+    const qExplication = document.getElementById("quiz-explication");
+    const qSuivant = document.getElementById("quiz-suivant");
+
+    function afficherQuestion() {
+      const q = questions[numero];
+      qProgression.textContent = "Question " + (numero + 1) + " sur " + questions.length + " · Score : " + score;
+      qQuestion.textContent = q.question;
+      qReponses.innerHTML = "";
+      qExplication.style.display = "none";
+      qSuivant.style.display = "none";
+
+      q.choix.forEach(function (texte, i) {
+        const b = document.createElement("button");
+        b.className = "reponse";
+        b.textContent = texte;
+        b.onclick = function () { repondre(i); };
+        qReponses.appendChild(b);
+      });
+    }
+
+    function repondre(i) {
+      const q = questions[numero];
+      const boutons = qReponses.querySelectorAll(".reponse");
+      boutons.forEach(function (b) { b.disabled = true; });
+      boutons[q.bonne].classList.add("juste");
+      if (i === q.bonne) {
+        score++;
+        qExplication.innerHTML = "✅ <b>Bonne réponse !</b> " + q.explication;
+      } else {
+        boutons[i].classList.add("faux");
+        qExplication.innerHTML = "❌ <b>Pas tout à fait.</b> " + q.explication;
+      }
+      qProgression.textContent = "Question " + (numero + 1) + " sur " + questions.length + " · Score : " + score;
+      qExplication.style.display = "block";
+      qSuivant.textContent = numero + 1 < questions.length ? "Question suivante →" : "Voir mon résultat";
+      qSuivant.style.display = "inline-block";
+    }
+
+    qSuivant.onclick = function () {
+      numero++;
+      if (numero < questions.length) {
+        afficherQuestion();
+      } else {
+        afficherScore();
+      }
+    };
+
+    function afficherScore() {
+      let message = "Continuez à explorer le site, vous allez vite progresser !";
+      if (score >= 8) message = "Bravo, vous connaissez très bien les huiles essentielles ! 🌿";
+      else if (score >= 5) message = "Pas mal du tout ! Relisez les précautions pour faire encore mieux.";
+      qProgression.textContent = "";
+      qQuestion.innerHTML = '<div class="score">Votre score<br><strong>' + score + " / " + questions.length + "</strong><br>" + message + "</div>";
+      qReponses.innerHTML = "";
+      qExplication.style.display = "none";
+      qSuivant.textContent = "Recommencer le quiz";
+      qSuivant.onclick = function () {
+        numero = 0; score = 0;
+        qSuivant.onclick = suivantParDefaut;
+        afficherQuestion();
+      };
+    }
+    const suivantParDefaut = qSuivant.onclick;
+
+    afficherQuestion();
+
+    // ===== Calculateur de dilution =====
+    const GOUTTES_PAR_ML = 20;
+    const volume = document.getElementById("volume");
+    const usage = document.getElementById("usage");
+    const resultat = document.getElementById("resultat");
+
+    function calculer() {
+      const ml = parseFloat(volume.value) || 0;
+      const pourcentage = parseFloat(usage.value);
+      const gouttes = Math.round(ml * (pourcentage / 100) * GOUTTES_PAR_ML);
+      resultat.innerHTML =
+        "Pour <b>" + ml + " ml</b> d'huile végétale à <b>" + pourcentage + " %</b> :<br>" +
+        "<strong>" + gouttes + "</strong> goutte" + (gouttes > 1 ? "s" : "") + " d'huile essentielle";
+    }
+
+    volume.addEventListener("input", calculer);
+    usage.addEventListener("change", calculer);
+    calculer();
+  </script>
+
+</body>
+</html>
