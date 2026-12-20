@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cours n°1 : découvrir les huiles essentielles</title>
+  <style>
+    :root {
+      --fond: #f4f1ec;
+      --carte: #ffffff;
+      --texte: #222222;
+      --doux: #666666;
+      --accent: #5a7d4f;
+      --accent-clair: #e6eee2;
+      --alerte: #b5452b;
+      --alerte-clair: #fbe9e4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+      background: var(--fond);
+      color: var(--texte);
+      line-height: 1.6;
+    }
+    a { color: var(--accent); }
+    header { text-align: center; margin: 30px 0 10px; }
+    .badge {
+      display: inline-block; background: var(--accent); color: white;
+      padding: 4px 14px; border-radius: 20px; font-size: 0.9em; font-weight: bold;
+    }
+    h1 { color: var(--accent); margin: 10px 0 0; }
+    .sous-titre { color: var(--doux); margin-top: 4px; }
+    nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 20px 0; }
+    nav a {
+      text-decoration: none; background: var(--carte); padding: 6px 14px;
+      border-radius: 20px; font-size: 0.95em;
+    }
+    nav a:hover { background: var(--accent-clair); }
+    section { margin-top: 36px; }
+    h2 { color: var(--accent); border-bottom: 2px solid var(--accent-clair); padding-bottom: 4px; }
+    .carte { background: var(--carte); padding: 18px 20px; border-radius: 12px; margin-top: 14px; }
+    .objectifs { background: var(--accent-clair); }
+    .objectifs li { margin: 4px 0; }
+    .etapes { counter-reset: etape; list-style: none; padding: 0; }
+    .etapes li {
+      counter-increment: etape; position: relative; padding-left: 44px; margin: 14px 0;
+    }
+    .etapes li::before {
+      content: counter(etape); position: absolute; left: 0; top: 0;
+      width: 30px; height: 30px; border-radius: 50%; background: var(--accent);
+      color: white; text-align: center; line-height: 30px; font-weight: bold;
+    }
+    .etiquette {
+      border: 2px dashed var(--accent); border-radius: 10px; padding: 14px 18px;
+      font-family: Georgia, serif; max-width: 360px; margin: 14px auto; background: #fffdf8;
+    }
+    .etiquette strong { font-size: 1.15em; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+    th { background: var(--accent-clair); }
+    .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grille .carte { margin-top: 0; }
+    .grille h3 { margin-top: 0; color: var(--accent); }
+    .latin { color: var(--doux); font-style: italic; font-size: 0.9em; }
+    .alerte { background: var(--alerte-clair); border-left: 5px solid var(--alerte); }
+    .alerte h3 { color: var(--alerte); margin-top: 0; }
+    .question { margin: 18px 0; }
+    .question p { font-weight: bold; margin-bottom: 6px; }
+    .question button {
+      display: block; width: 100%; text-align: left; margin: 6px 0; padding: 10px 14px;
+      font-size: 1em; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer;
+    }
+    .question button:hover:not(:disabled) { background: var(--accent-clair); }
+    .question button.bon { background: #d9ecd2; border-color: var(--accent); }
+    .question button.faux { background: var(--alerte-clair); border-color: var(--alerte); }
+    .explication { color: var(--doux); font-size: 0.95em; display: none; }
+    #score { font-weight: bold; text-align: center; font-size: 1.1em; }
+    .suite { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 40px; }
+    footer { text-align: center; color: var(--doux); font-size: 0.85em; margin-top: 40px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="badge">Cours n°1</span>
+    <h1>Découvrir les huiles essentielles</h1>
+    <p class="sous-titre">Niveau débutant · environ 15 minutes</p>
+  </header>
+
+  <nav>
+    <a href="index.html">← Accueil</a>
+    <a href="#definition">Définition</a>
+    <a href="#fabrication">Fabrication</a>
+    <a href="#etiquette">L'étiquette</a>
+    <a href="#trio">3 huiles pour débuter</a>
+    <a href="#securite">Sécurité</a>
+    <a href="#quiz">Quiz</a>
+  </nav>
+
+  <div class="carte objectifs">
+    <strong>🎯 À la fin de ce cours, vous saurez :</strong>
+    <ul>
+      <li>ce qu'est (et ce que n'est pas) une huile essentielle ;</li>
+      <li>comment elle est obtenue ;</li>
+      <li>lire une étiquette pour choisir une huile de qualité ;</li>
+      <li>les 3 huiles idéales pour commencer ;</li>
+      <li>les règles de sécurité indispensables.</li>
+    </ul>
+  </div>
+
+  <section id="definition">
+    <h2>1. Qu'est-ce qu'une huile essentielle ?</h2>
+    <div class="carte">
+      <p>Une <strong>huile essentielle</strong> est un extrait <strong>très concentré</strong> des molécules
+      aromatiques d'une plante : ce sont elles qui donnent son parfum à la lavande, à la menthe ou au citron.</p>
+      <p>Malgré son nom, ce n'est <strong>pas une huile grasse</strong> : elle ne tache pas le papier,
+      s'évapore, et ne se mélange pas à l'eau. Pour l'utiliser sur la peau, on la dilue dans une
+      <strong>huile végétale</strong> (amande douce, jojoba, olive…).</p>
+      <p>💡 Ordre de grandeur : il faut environ <strong>150 kg de fleurs de lavande</strong> pour obtenir
+      <strong>1 litre</strong> d'huile essentielle. Une seule goutte est donc déjà puissante.</p>
+    </div>
+  </section>
+
+  <section id="fabrication">
+    <h2>2. Comment est-elle fabriquée ?</h2>
+    <div class="carte">
+      <p>La méthode principale est la <strong>distillation à la vapeur d'eau</strong> :</p>
+      <ol class="etapes">
+        <li>Les plantes sont placées dans une grande cuve, l'<em>alambic</em>.</li>
+        <li>De la vapeur d'eau traverse les plantes et emporte les molécules aromatiques.</li>
+        <li>La vapeur est refroidie dans un serpentin et redevient liquide.</li>
+        <li>Dans le récipient final (l'<em>essencier</em>), l'huile essentielle flotte au-dessus de l'eau : on la sépare.
+          L'eau restante, parfumée, s'appelle l'<strong>hydrolat</strong>.</li>
+      </ol>
+      <p>Pour les agrumes (citron, orange…), on utilise plutôt l'<strong>expression à froid</strong> :
+      on presse le zeste. On parle alors d'« essence ».</p>
+    </div>
+  </section>
+
+  <section id="etiquette">
+    <h2>3. Savoir lire une étiquette</h2>
+    <div class="carte">
+      <div class="etiquette">
+        <strong>Lavande vraie</strong><br>
+        <em>Lavandula angustifolia</em><br>
+        Partie distillée : sommités fleuries<br>
+        Chémotype : linalol, acétate de linalyle<br>
+        Origine : France · Agriculture biologique<br>
+        100 % pure et naturelle · 10 ml
+      </div>
+      <table>
+        <tr><th>Mention</th><th>Pourquoi c'est important</th></tr>
+        <tr><td><strong>Nom latin</strong></td><td>Le nom courant peut désigner plusieurs plantes. Ex. : la lavande vraie et la lavande aspic ont des usages différents.</td></tr>
+        <tr><td><strong>Partie distillée</strong></td><td>Feuille, écorce ou fleur d'une même plante ne donnent pas la même huile.</td></tr>
+        <tr><td><strong>Chémotype</strong></td><td>Les molécules majoritaires : c'est la « carte d'identité » chimique, qui détermine propriétés et précautions.</td></tr>
+        <tr><td><strong>100 % pure et naturelle</strong></td><td>Garantit qu'elle n'est ni coupée ni synthétique.</td></tr>
+        <tr><td><strong>Origine / bio</strong></td><td>Indique la traçabilité et l'absence de pesticides.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section id="trio">
+    <h2>4. Le trio du débutant</h2>
+    <div class="grille">
+      <div class="carte">
+        <h3>💜 Lavande vraie</h3>
+        <div class="latin">Lavandula angustifolia</div>
+        <p>La plus douce et polyvalente : détente, sommeil, petites piqûres et brûlures légères.</p>
+      </div>
+      <div class="carte">
+        <h3>🌿 Tea tree</h3>
+        <div class="latin">Melaleuca alternifolia</div>
+        <p>L'assainissante : petits boutons, soins de la peau, purification de l'air.</p>
+      </div>
+      <div class="carte">
+        <h3>❄️ Menthe poivrée</h3>
+        <div class="latin">Mentha × piperita</div>
+        <p>La fraîche : coup de fatigue, maux de tête (une goutte diluée sur les tempes), digestion.
+        Puissante : à manier avec prudence.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="securite">
+    <h2>5. Les règles de sécurité</h2>
+    <div class="carte alerte">
+      <h3>⚠️ À respecter toujours</h3>
+      <ul>
+        <li><strong>Diluer</strong> avant application sur la peau (en général 1 à 5 % dans une huile végétale).</li>
+        <li><strong>Test au pli du coude</strong> 24 h avant une première utilisation.</li>
+        <li><strong>Jamais</strong> dans les yeux, les oreilles ou les muqueuses.</li>
+        <li><strong>Pas de voie orale</strong> sans l'avis d'un professionnel de santé.</li>
+        <li>Déconseillées aux <strong>femmes enceintes ou allaitantes</strong>, aux <strong>jeunes enfants</strong>,
+          et aux personnes <strong>épileptiques ou asthmatiques</strong>, sauf avis médical.</li>
+        <li>Les huiles d'<strong>agrumes</strong> sont photosensibilisantes : pas de soleil après application.</li>
+        <li>Ranger <strong>hors de portée des enfants</strong>.</li>
+      </ul>
+      <p><em>Les huiles essentielles ne remplacent pas un traitement médical. En cas de doute, demandez à un pharmacien ou un médecin.</em></p>
+    </div>
+  </section>
+
+  <section id="quiz">
+    <h2>6. Quiz de fin de cours</h2>
+    <div class="carte" id="quiz-zone"></div>
+    <p id="score"></p>
+  </section>
+
+  <div class="carte objectifs">
+    <strong>📌 À retenir</strong>
+    <ul>
+      <li>Une huile essentielle est très concentrée : quelques gouttes suffisent.</li>
+      <li>On vérifie toujours le <strong>nom latin</strong> et le <strong>chémotype</strong>.</li>
+      <li>On <strong>dilue</strong> avant d'appliquer sur la peau.</li>
+    </ul>
+  </div>
+
+  <div class="suite">
+    <a href="index.html">← Retour à l'accueil</a>
+    <a href="huiles-essentielles.html">Aller plus loin : fiches, recettes et calculateur →</a>
+  </div>
+
+  <footer>Contenu informatif, ne remplace pas un avis médical.</footer>
+
+  <script>
+    const questions = [
+      {
+        q: "Une huile essentielle est-elle une huile grasse ?",
+        choix: ["Oui, comme l'huile d'olive", "Non, elle est volatile et ne graisse pas"],
+        bonne: 1,
+        explication: "Elle s'évapore et ne tache pas : c'est un extrait aromatique, pas un corps gras."
+      },
+      {
+        q: "Comment obtient-on la plupart des huiles essentielles ?",
+        choix: ["Par distillation à la vapeur d'eau", "En faisant bouillir la plante dans l'huile", "En broyant les feuilles"],
+        bonne: 0,
+        explication: "La vapeur emporte les molécules aromatiques, puis on les sépare de l'eau."
+      },
+      {
+        q: "Quelle mention permet d'identifier la plante avec certitude ?",
+        choix: ["Le nom courant", "La couleur du flacon", "Le nom latin"],
+        bonne: 2,
+        explication: "Le nom latin évite toute confusion entre plantes proches."
+      },
+      {
+        q: "Avant d'appliquer une huile essentielle sur la peau, il faut…",
+        choix: ["La chauffer", "La diluer dans une huile végétale", "La mélanger à de l'eau"],
+        bonne: 1,
+        explication: "Elle ne se mélange pas à l'eau : on la dilue dans une huile végétale."
+      },
+      {
+        q: "Quelle huile est réputée la plus douce pour débuter ?",
+        choix: ["Menthe poivrée", "Lavande vraie", "Citron"],
+        bonne: 1,
+        explication: "La lavande vraie est la plus polyvalente et la mieux tolérée."
+      }
+    ];
+
+    const zone = document.getElementById("quiz-zone");
+    const scoreEl = document.getElementById("score");
+    let score = 0, repondu = 0;
+
+    questions.forEach((item, i) => {
+      const bloc = document.createElement("div");
+      bloc.className = "question";
+      bloc.innerHTML = `<p>${i + 1}. ${item.q}</p>`;
+      const expl = document.createElement("div");
+      expl.className = "explication";
+      expl.textContent = item.explication;
+
+      item.choix.forEach((texte, j) => {
+        const b = document.createElement("button");
+        b.textContent = texte;
+        b.onclick = () => {
+          bloc.querySelectorAll("button").forEach((x, k) => {
+            x.disabled = true;
+            if (k === item.bonne) x.classList.add("bon");
+          });
+          if (j === item.bonne) score++; else b.classList.add("faux");
+          expl.style.display = "block";
+          repondu++;
+          if (repondu === questions.length) {
+            scoreEl.textContent = `Votre score : ${score} / ${questions.length} ` +
+              (score === questions.length ? "🎉 Parfait, cours n°1 validé !" : "· Relisez les parties concernées et réessayez !");
+          }
+        };
+        bloc.appendChild(b);
+      });
+      bloc.appendChild(expl);
+      zone.appendChild(bloc);
+    });
+  </script>
+</body>
+</html>
