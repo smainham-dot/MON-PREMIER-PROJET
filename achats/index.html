@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mes achats</title>
+<meta name="description" content="Dites vos achats à voix haute, l'app note les montants et fait le total du jour.">
+<meta name="theme-color" content="#ffd02e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes achats">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--field:#ffd02e;--ink:#1c1a14;--paper:#fff;--soft:#6a6452;--line:#ddd8c8;--red:#d6281f}
+@media(prefers-color-scheme:dark){:root{--paper:#26231b;--line:#474232;--soft:#b9b19a;--ptext:#f6f1e2}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--field);color:var(--ink);font:17px/1.4 system-ui,-apple-system,Roboto,sans-serif;overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+#app{max-width:560px;min-height:100%;margin:auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 16px 0}
+nav{display:flex;gap:20px;align-items:center}
+nav button{font-weight:600;padding:0;border-bottom:3px solid transparent}
+nav button[aria-selected=true]{border-color:var(--ink)}
+nav #open-set{margin-left:auto}
+.day{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.day h1{font-size:20px;margin:0;text-align:center}
+.day button{font-size:28px;line-height:1}
+.day button:disabled{opacity:.25}
+.total{font-size:clamp(44px,17vw,88px);font-weight:800;letter-spacing:-.04em;line-height:1.05;text-align:center;margin:4px 0 18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.total.long{font-size:clamp(34px,11vw,60px)}
+/* le ticket de caisse */
+.ticket{background:var(--paper);color:var(--ptext,var(--ink));padding:8px 18px 26px;margin-bottom:24px;
+ --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;-webkit-mask:var(--z);mask:var(--z)}
+.ticket ul{list-style:none;margin:0;padding:0}
+.ticket li+li{border-top:1px dashed var(--line)}
+.row{width:100%;display:flex;gap:14px;align-items:baseline;text-align:left;padding:12px 0}
+.row span{flex:1;overflow-wrap:anywhere}
+.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.row small{display:block;color:var(--soft);font-size:14px}
+.empty{padding:18px 0 8px;margin:0}
+.empty q{font-weight:700}
+.dock{position:sticky;bottom:0;margin:auto -16px 0;padding:12px 16px max(14px,env(safe-area-inset-bottom));background:var(--field);text-align:center}
+#msg{min-height:24px;margin:0 0 8px;overflow-wrap:anywhere}
+#msg button{font-weight:700;text-decoration:underline;padding:0 8px}
+#mic{width:88px;height:88px;border-radius:50%;background:var(--ink);color:#fff}
+#mic svg{width:40px;display:block;margin:auto}
+#mic.on{background:var(--red);animation:p 1.2s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 #d6281f99}100%{box-shadow:0 0 0 26px #d6281f00}}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none;box-shadow:0 0 0 8px #d6281f66}}
+#type{display:flex;gap:8px;margin-top:12px}
+#type input,dialog input,dialog select{flex:1;width:100%;min-height:48px;border:2px solid var(--ink);border-radius:8px;padding:0 12px;background:#fff;color:#1c1a14}
+#type button,.main{background:var(--ink);color:#fff;border-radius:8px;padding:0 16px;font-weight:600}
+dialog{border:0;border-radius:14px;padding:20px;width:min(92vw,420px);background:#fff;color:#1c1a14}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 12px;font-size:22px}
+dialog label{display:block;margin-bottom:14px;font-weight:600}
+dialog label.chk{display:flex;gap:12px;align-items:center;min-height:44px}
+dialog .chk input{flex:none;width:24px;min-height:24px}
+dialog p{font-size:15px;color:#5d5746}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.del{color:var(--red);font-weight:600;margin-right:auto}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav role="tablist">
+    <button role="tab" id="tab-day" aria-selected="true">Ma journée</button>
+    <button role="tab" id="tab-all" aria-selected="false">Mes dépenses</button>
+    <button id="open-set">Réglages</button>
+  </nav>
+
+  <main>
+    <div class="day">
+      <button id="prev" aria-label="Précédent">‹</button>
+      <h1 id="title"></h1>
+      <button id="next" aria-label="Suivant">›</button>
+    </div>
+    <div class="total" id="total"></div>
+    <div class="ticket">
+      <ul id="list"></ul>
+      <p class="empty" id="empty"></p>
+    </div>
+  </main>
+
+  <div class="dock" id="dock">
+    <p id="msg" role="status"></p>
+    <button id="mic" aria-label="Parler" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
+    <form id="type"><input id="text" aria-label="Écrire un achat" placeholder="Ou écrire : pain 2,50" autocomplete="off" enterkeyhint="done"><button>Ajouter</button></form>
+  </div>
+</div>
+
+<dialog id="edit"><form id="edit-form">
+  <h2>Modifier l'achat</h2>
+  <label>Achat<input id="e-label" required maxlength="80"></label>
+  <label>Montant<input id="e-amount" inputmode="decimal" required></label>
+  <label>Jour<input id="e-day" type="date" required></label>
+  <div class="acts"><button type="button" class="del" id="e-del">Supprimer</button><button type="button" data-close>Annuler</button><button class="main">Enregistrer</button></div>
+</form></dialog>
+
+<dialog id="set">
+  <h2>Réglages</h2>
+  <label>Monnaie<select id="s-cur"><option value="€">Euro (€)</option><option value="FCFA">Franc CFA (FCFA)</option><option value="DH">Dirham (DH)</option><option value="DA">Dinar (DA)</option><option value="$">Dollar ($)</option></select></label>
+  <label class="chk"><input type="checkbox" id="s-voice">Me lire le total à voix haute</label>
+  <p>Vos dépenses restent dans ce téléphone. Si vous effacez les données du navigateur, elles sont perdues : exportez-les de temps en temps.</p>
+  <div class="acts"><button id="export">Exporter (tableur)</button><button class="main" data-close>Fermer</button></div>
+</dialog>
+
+<script src="parse.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
