@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mes achats</title>
-<meta name="description" content="Dites vos achats à voix haute, l'app note les montants et fait le total du jour.">
+<meta name="description" content="Dites vos achats à voix haute, en français, en arabe ou en darija, l'app note les montants et fait le total du jour.">
 <meta name="theme-color" content="#ffd02e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mes achats">
@@ -51,6 +51,12 @@ nav #open-set{margin-left:auto}
 #mic.on{background:var(--red);animation:p 1.2s infinite}
 @keyframes p{0%{box-shadow:0 0 0 0 #d6281f99}100%{box-shadow:0 0 0 26px #d6281f00}}
 @media(prefers-reduced-motion:reduce){#mic.on{animation:none;box-shadow:0 0 0 8px #d6281f66}}
+#lang{display:inline-flex;border:2px solid var(--ink);border-radius:24px;overflow:hidden;margin-bottom:12px}
+#lang button{padding:0 18px;font-weight:600}
+#lang button[aria-pressed=true]{background:var(--ink);color:#fff}
+#install{display:block;width:100%;background:var(--ink);color:#fff;border-radius:8px;font-weight:600;margin-top:10px}
+#ios{background:#fff;color:#1c1a14;border-radius:8px;padding:10px 14px;margin:10px 0 0;font-size:15px}
+.row span,.empty q{unicode-bidi:plaintext}
 #type{display:flex;gap:8px;margin-top:12px}
 #type input,dialog input,dialog select{flex:1;width:100%;min-height:48px;border:2px solid var(--ink);border-radius:8px;padding:0 12px;background:#fff;color:#1c1a14}
 #type button,.main{background:var(--ink);color:#fff;border-radius:8px;padding:0 16px;font-weight:600}
@@ -73,6 +79,9 @@ dialog p{font-size:15px;color:#5d5746}
     <button id="open-set">Réglages</button>
   </nav>
 
+  <button id="install" hidden>Installer sur l'écran d'accueil</button>
+  <p id="ios" hidden>Pour installer l'app : dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».</p>
+
   <main>
     <div class="day">
       <button id="prev" aria-label="Précédent">‹</button>
@@ -88,14 +97,15 @@ dialog p{font-size:15px;color:#5d5746}
 
   <div class="dock" id="dock">
     <p id="msg" role="status"></p>
+    <div id="lang" role="group" aria-label="Langue parlée"><button data-lang="fr" lang="fr">Français</button><button data-lang="ar" lang="ar">العربية / دارجة</button></div><br>
     <button id="mic" aria-label="Parler" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
-    <form id="type"><input id="text" aria-label="Écrire un achat" placeholder="Ou écrire : pain 2,50" autocomplete="off" enterkeyhint="done"><button>Ajouter</button></form>
+    <form id="type"><input id="text" aria-label="Écrire un achat" dir="auto" placeholder="Ou écrire : pain 50" autocomplete="off" enterkeyhint="done"><button>Ajouter</button></form>
   </div>
 </div>
 
 <dialog id="edit"><form id="edit-form">
   <h2>Modifier l'achat</h2>
-  <label>Achat<input id="e-label" required maxlength="80"></label>
+  <label>Achat<input id="e-label" dir="auto" required maxlength="80"></label>
   <label>Montant<input id="e-amount" inputmode="decimal" required></label>
   <label>Jour<input id="e-day" type="date" required></label>
   <div class="acts"><button type="button" class="del" id="e-del">Supprimer</button><button type="button" data-close>Annuler</button><button class="main">Enregistrer</button></div>
@@ -103,7 +113,8 @@ dialog p{font-size:15px;color:#5d5746}
 
 <dialog id="set">
   <h2>Réglages</h2>
-  <label>Monnaie<select id="s-cur"><option value="€">Euro (€)</option><option value="FCFA">Franc CFA (FCFA)</option><option value="DH">Dirham (DH)</option><option value="DA">Dinar (DA)</option><option value="$">Dollar ($)</option></select></label>
+  <label>Monnaie<select id="s-cur"><option value="DA">Dinar algérien (DA)</option><option value="€">Euro (€)</option><option value="FCFA">Franc CFA (FCFA)</option><option value="DH">Dirham (DH)</option><option value="$">Dollar ($)</option></select></label>
+  <label id="unit">Si je ne dis pas « dinar »<select id="s-cent"><option value="">1000 veut dire 1000 DA</option><option value="1">1000 veut dire 10 DA</option></select></label>
   <label class="chk"><input type="checkbox" id="s-voice">Me lire le total à voix haute</label>
   <p>Vos dépenses restent dans ce téléphone. Si vous effacez les données du navigateur, elles sont perdues : exportez-les de temps en temps.</p>
   <div class="acts"><button id="export">Exporter (tableur)</button><button class="main" data-close>Fermer</button></div>

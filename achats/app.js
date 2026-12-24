@@ -2,8 +2,8 @@
   const $ = (id) => document.getElementById(id);
   const KEY = 'mes-achats-v1';
   const load = () => {
-    try { return { items: [], cur: null, voice: true, ...JSON.parse(localStorage.getItem(KEY)) }; }
-    catch { return { items: [], cur: null, voice: true }; }
+    try { return { items: [], cur: 'DA', voice: true, lang: 'fr', centimes: false, ...JSON.parse(localStorage.getItem(KEY)) }; }
+    catch { return { items: [], cur: 'DA', voice: true, lang: 'fr', centimes: false }; }
   };
   let db = load();
   const save = () => {
@@ -22,11 +22,14 @@
   const fmt = (s, o) => cap(date(s).toLocaleDateString('fr-FR', o));
   const dayName = (s) => s === today() ? 'Aujourd’hui' : s === today(1) ? 'Hier' : fmt(s, { weekday: 'long', day: 'numeric', month: 'long' });
 
-  const cur = () => db.cur || '€';
+  const cur = () => db.cur || 'DA';
   const num = (c) => (c / 100).toLocaleString('fr-FR', { minimumFractionDigits: c % 100 || !/FCFA|DA/.test(cur()) ? 2 : 0, maximumFractionDigits: 2 });
   const money = (c) => num(c) + '\u00a0' + cur();
   const sum = (a) => a.reduce((t, x) => t + x.cents, 0);
   const onDay = (d) => db.items.filter((x) => x.day === d);
+
+  const SPOKEN = { '€': 'euros', FCFA: 'francs', DH: 'dirhams', DA: 'dinars', $: 'dollars' };
+  const SPOKEN_AR = { '€': 'يورو', FCFA: 'فرنك', DH: 'درهم', DA: 'دينار', $: 'دولار' };
 
   let tab = 'day', day = null, month = null; // null = aujourd'hui / ce mois-ci, même après minuit
 
@@ -44,6 +47,7 @@
     $('tab-day').setAttribute('aria-selected', isDay);
     $('tab-all').setAttribute('aria-selected', !isDay);
     $('dock').hidden = !isDay;
+    document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === db.lang));
     let items, rows;
     if (isDay) {
       const d = day || today();
@@ -51,7 +55,9 @@
       $('title').textContent = dayName(d);
       $('next').disabled = d >= today();
       rows = items.map((x) => row(x.label, '', x.cents, () => openEdit(x)));
-      $('empty').innerHTML = 'Rien de noté ce jour-là. Touchez le micro et dites par exemple : <q>pain 2 euros 50 et café 1 euro 20</q>.';
+      const q = document.createElement('q');
+      q.textContent = db.lang === 'ar' ? 'خبز 50 دينار وحليب 120 دينار' : `pain 50 ${SPOKEN[cur()]} et lait 120 ${SPOKEN[cur()]}`;
+      $('empty').replaceChildren('Rien de noté ce jour-là. Touchez le micro et dites par exemple : ', q);
     } else {
       const m = month || today().slice(0, 7);
       items = db.items.filter((x) => x.day.startsWith(m));
@@ -78,23 +84,24 @@
     }
   }
 
-  function speak(text) {
+  // Isole un mot arabe dans une phrase française pour garder le bon ordre
+  const isolate = (t) => `\u2068${t}\u2069`;
+
+  function speak(fr, ar) {
     if (!db.voice || !window.speechSynthesis) return;
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'fr-FR';
+    const u = new SpeechSynthesisUtterance(db.lang === 'ar' ? ar : fr);
+    u.lang = db.lang === 'ar' ? 'ar-SA' : 'fr-FR';
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
   }
 
-  const SPOKEN = { '€': 'euros', FCFA: 'francs', DH: 'dirhams', DA: 'dinars', $: 'dollars' };
   function add(text) {
-    const r = parseAchats(text);
+    const r = parseAchats(text, { dz: cur() === 'DA', centimes: cur() === 'DA' && db.centimes });
     if (!r.items.length) {
-      say(`« ${text} » : je n’ai pas entendu de montant. Dites par exemple « pain 2 euros ».`);
-      speak('Je n’ai pas entendu de montant.');
+      say(`« ${text} » : je n’ai pas entendu de montant. Dites par exemple « ${db.lang === 'ar' ? 'خبز 50 دينار' : `pain 50 ${SPOKEN[cur()]}`} ».`);
+      speak('Je n’ai pas entendu de montant.', 'ما سمعتش المبلغ');
       return false;
     }
-    if (r.currency && !db.cur) db.cur = r.currency; // première monnaie entendue
     const d = r.daysAgo ? today(r.daysAgo) : day || today();
     const t = Date.now();
     const added = r.items.map((x, i) => ({ id: `${t}-${i}`, day: d, ...x }));
@@ -105,13 +112,15 @@
     render();
     const total = sum(onDay(d));
     const other = r.currency && r.currency !== cur() ? ` Attention : noté en ${cur()}, sans conversion.` : '';
-    const rest = r.rest ? ` Pas de montant pour « ${r.rest} ».` : '';
-    say(`Noté : ${added.map((x) => `${x.label} ${money(x.cents)}`).join(', ')}.${rest}${other}`, 'Annuler', () => {
+    const rest = r.rest ? ` Pas de montant pour « ${isolate(r.rest)} ».` : '';
+    say(`Noté : ${added.map((x) => `${isolate(x.label)} ${money(x.cents)}`).join(', ')}.${rest}${other}`, 'Annuler', () => {
       const ids = added.map((x) => x.id);
       db.items = db.items.filter((x) => !ids.includes(x.id));
       save(); render(); say('Annulé.');
     });
-    speak(`C’est noté. Total : ${Math.floor(total / 100)} ${SPOKEN[cur()]}${total % 100 ? ' ' + pad(total % 100) : ''}.${rest}`);
+    const cents = total % 100;
+    speak(`C’est noté. Total : ${Math.floor(total / 100)} ${SPOKEN[cur()]}${cents ? ' ' + pad(cents) : ''}.${r.rest ? ` Pas de montant pour ${r.rest}.` : ''}`,
+      `تم التسجيل. المجموع ${Math.floor(total / 100)} ${SPOKEN_AR[cur()]}${cents ? ' و ' + cents : ''}`);
     $('list').lastElementChild?.scrollIntoView({ block: 'center' });
     return true;
   }
@@ -122,23 +131,24 @@
   const ERR = {
     'not-allowed': 'Le micro est bloqué. Autorisez-le dans les réglages du navigateur. En attendant : ' + KEYBOARD,
     'service-not-allowed': 'La dictée n’est pas disponible ici. ' + KEYBOARD,
+    'language-not-supported': 'Ce téléphone ne dicte pas dans cette langue. ' + KEYBOARD,
     'audio-capture': 'Aucun micro trouvé.',
     network: 'La dictée a besoin d’internet. Vous pouvez écrire l’achat ci-dessous.',
     'no-speech': 'Je n’ai rien entendu. Touchez le micro et réessayez.',
   };
-  let rec = null;
+  let rec = null, arabic = 'ar-DZ';
   function setMic(on) {
     $('mic').classList.toggle('on', on);
     $('mic').setAttribute('aria-pressed', on);
     $('mic').setAttribute('aria-label', on ? 'Arrêter' : 'Parler');
   }
-  $('mic').onclick = () => {
-    if (rec) return rec.stop();
+  $('mic').onclick = () => (rec ? rec.stop() : listen());
+  function listen() {
     if (!SR) { say('Ce navigateur ne sait pas écouter. ' + KEYBOARD); return $('text').focus(); }
     window.speechSynthesis?.cancel();
     let heard = '', error = '';
     const r = rec = new SR();
-    r.lang = 'fr-FR'; r.interimResults = true; r.continuous = false;
+    r.lang = db.lang === 'ar' ? arabic : 'fr-FR'; r.interimResults = true; r.continuous = false;
     r.onresult = (e) => {
       heard = [...e.results].map((x) => x[0].transcript).join(' ').trim();
       say(heard);
@@ -146,12 +156,16 @@
     r.onerror = (e) => { error = e.error; };
     r.onend = () => {
       rec = null; setMic(false);
+      if (error === 'language-not-supported' && r.lang === 'ar-DZ') { arabic = 'ar-SA'; return listen(); }
       if (heard) add(heard);
       else say(ERR[error] || ERR['no-speech']);
     };
     try { r.start(); setMic(true); say('Je vous écoute…'); }
     catch { rec = null; setMic(false); say(ERR['service-not-allowed']); }
-  };
+  }
+  document.querySelectorAll('[data-lang]').forEach((b) => {
+    b.onclick = () => { rec?.abort(); db.lang = b.dataset.lang; save(); say(''); render(); };
+  });
 
   $('type').onsubmit = (e) => {
     e.preventDefault();
@@ -202,8 +216,9 @@
   };
 
   // Réglages
-  $('open-set').onclick = () => { $('s-cur').value = cur(); $('s-voice').checked = db.voice; $('set').showModal(); };
-  $('s-cur').onchange = () => { db.cur = $('s-cur').value; save(); render(); };
+  $('open-set').onclick = () => { $('s-cur').value = cur(); $('s-cent').value = db.centimes ? '1' : ''; $('unit').hidden = cur() !== 'DA'; $('s-voice').checked = db.voice; $('set').showModal(); };
+  $('s-cur').onchange = () => { db.cur = $('s-cur').value; $('unit').hidden = cur() !== 'DA'; save(); render(); };
+  $('s-cent').onchange = () => { db.centimes = !!$('s-cent').value; save(); };
   $('s-voice').onchange = () => { db.voice = $('s-voice').checked; save(); };
   document.querySelectorAll('[data-close]').forEach((b) => { b.onclick = () => b.closest('dialog').close(); });
   $('export').onclick = async () => {
@@ -219,6 +234,13 @@
     a.href = URL.createObjectURL(file); a.download = file.name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   };
+
+  // Installation sur l'écran d'accueil
+  let prompt = null;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; $('install').hidden = false; });
+  window.addEventListener('appinstalled', () => { $('install').hidden = true; });
+  $('install').onclick = () => { prompt?.prompt(); prompt = null; $('install').hidden = true; };
+  $('ios').hidden = !(/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone);
 
   document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
   window.addEventListener('storage', (e) => { if (e.key === KEY) { db = load(); render(); } });

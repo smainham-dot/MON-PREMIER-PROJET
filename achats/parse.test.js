@@ -33,7 +33,37 @@ const cases = {
 for (const [t, want] of Object.entries(cases)) {
   assert.strictEqual(parse(t).items.map((x) => x.label + '=' + x.cents).join('|'), want, t);
 }
+const dz = {
+  'خبز 50 دينار وحليب 100 دينار': 'خبز=5000|حليب=10000',
+  'شريت خبز بخمسين دينار وحليب بمية وعشرين دينار': 'خبز=5000|حليب=12000',
+  'قهوة خمسة وعشرين دينار': 'قهوة=2500',
+  'لحم ألف وخمسمية دينار': 'لحم=150000',
+  'لحم ألفين وميتين وخمسين دينار': 'لحم=225000',
+  'لحم 3 آلاف و500 دينار': 'لحم=350000',
+  'خضرة ٣٥٠ دج': 'خضرة=35000',
+  'خضرة 1,200 د.ج': 'خضرة=120000',
+  'طاكسي ثلاثمائة دينار جزائري وقود 1000 دينار': 'طاكسي=30000|وقود=100000',
+  'خضرة عشرين ألف سنتيم': 'خضرة=20000',
+  'خضرة 200 ألف فرنك': 'خضرة=200000',
+  'قهوة مية دورو': 'قهوة=500',
+  'زوج خبزات 50': 'زوج خبزات=5000',
+  'زوج حليب ب 50 دينار للواحد': 'زوج حليب=10000',
+  '50 دينار خبز و 100 دينار حليب': 'خبز=5000|حليب=10000',
+  'البارح شريت دوا خمسة عشر دينار': 'دوا=1500',
+  'خبز 50 حليب 100': 'خبز=5000|حليب=10000',
+  'khobz 50 da et lait 120 dinars': 'Khobz=5000|Lait=12000',
+  '2 pains 50': '2 pains=5000',
+  'viande 2 mille dinars': 'Viande=200000',
+  'essence vingt mille francs': 'Essence=20000',
+  'tissu un million de centimes': 'Tissu=1000000',
+  'خبز': '',
+};
+const check = (list, o) => { for (const [t, want] of Object.entries(list)) assert.strictEqual(parse(t, o).items.map((x) => x.label + '=' + x.cents).join('|'), want, t); };
+check(dz, { dz: true });
+check({ 'خضرة عشرين ألف': 'خضرة=20000', 'لحم مليون ونص': 'لحم=1500000', 'viande 200 mille': 'Viande=200000', 'خبز 50 دينار': 'خبز=5000' }, { dz: true, centimes: true });
+assert.strictEqual(parse('البارح خبز 50 دينار').daysAgo, 1);
+assert.strictEqual(parse('أول أمس خبز 50 دينار').daysAgo, 2);
 assert.strictEqual(parse('hier restaurant 30 euros').daysAgo, 1);
 assert.strictEqual(parse('avant-hier pain 3 euros').daysAgo, 2);
 assert.strictEqual(parse('pain 2 euros café').rest, 'Café');
-console.log(Object.keys(cases).length + ' phrases OK');
+console.log(Object.keys({ ...cases, ...dz }).length + ' phrases OK');
