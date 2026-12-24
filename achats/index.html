@@ -30,8 +30,13 @@ nav #open-set{margin-left:auto}
 .day h1{font-size:20px;margin:0;text-align:center}
 .day button{font-size:28px;line-height:1}
 .day button:disabled{opacity:.25}
-.total{font-size:clamp(44px,17vw,88px);font-weight:800;letter-spacing:-.04em;line-height:1.05;text-align:center;margin:4px 0 18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.total{font-size:clamp(44px,17vw,88px);font-weight:800;letter-spacing:-.04em;line-height:1.05;text-align:center;margin:0 0 6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .total.long{font-size:clamp(34px,11vw,60px)}
+.kind{text-align:center;margin:6px 0 0;font-weight:600}
+#to-month{display:block;margin:0 auto 10px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 18px;text-align:center}
+#stats div{display:flex;flex-direction:column;justify-content:space-between}
+#stats dt{font-size:14px}#stats dd{margin:0;font-weight:700;overflow-wrap:anywhere}
 /* le ticket de caisse */
 .ticket{background:var(--paper);color:var(--ptext,var(--ink));padding:8px 18px 26px;margin-bottom:24px;
  --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;-webkit-mask:var(--z);mask:var(--z)}
@@ -75,7 +80,7 @@ dialog p{font-size:15px;color:#5d5746}
 <div id="app">
   <nav role="tablist">
     <button role="tab" id="tab-day" aria-selected="true">Ma journée</button>
-    <button role="tab" id="tab-all" aria-selected="false">Mes dépenses</button>
+    <button role="tab" id="tab-all" aria-selected="false">Mon mois</button>
     <button id="open-set">Réglages</button>
   </nav>
 
@@ -88,7 +93,10 @@ dialog p{font-size:15px;color:#5d5746}
       <h1 id="title"></h1>
       <button id="next" aria-label="Suivant">›</button>
     </div>
+    <p class="kind" id="kind"></p>
     <div class="total" id="total"></div>
+    <button id="to-month"></button>
+    <dl id="stats"><div><dt>Moyenne par jour</dt><dd id="st-avg"></dd></div><div><dt>Achats notés</dt><dd id="st-n"></dd></div><div><dt id="st-prev-t"></dt><dd id="st-prev"></dd></div></dl>
     <div class="ticket">
       <ul id="list"></ul>
       <p class="empty" id="empty"></p>

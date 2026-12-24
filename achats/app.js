@@ -26,6 +26,7 @@
   const num = (c) => (c / 100).toLocaleString('fr-FR', { minimumFractionDigits: c % 100 || !/FCFA|DA/.test(cur()) ? 2 : 0, maximumFractionDigits: 2 });
   const money = (c) => num(c) + '\u00a0' + cur();
   const sum = (a) => a.reduce((t, x) => t + x.cents, 0);
+  const inMonth = (m) => db.items.filter((x) => x.day.startsWith(m));
   const onDay = (d) => db.items.filter((x) => x.day === d);
 
   const SPOKEN = { '€': 'euros', FCFA: 'francs', DH: 'dirhams', DA: 'dinars', $: 'dollars' };
@@ -48,21 +49,36 @@
     $('tab-all').setAttribute('aria-selected', !isDay);
     $('dock').hidden = !isDay;
     document.querySelectorAll('[data-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === db.lang));
+    $('to-month').hidden = !isDay;
+    $('stats').hidden = isDay;
+    $('kind').textContent = isDay ? 'Total du jour' : 'Total du mois';
     let items, rows;
     if (isDay) {
       const d = day || today();
       items = onDay(d);
       $('title').textContent = dayName(d);
       $('next').disabled = d >= today();
+      const mo = d.slice(0, 7);
+      $('to-month').textContent = `${fmt(mo + '-01', { month: 'long' })} : ${money(sum(inMonth(mo)))} ›`;
+      $('to-month').setAttribute('aria-label', `Voir le total du mois. ${$('to-month').textContent}`);
+      $('to-month').onclick = () => { tab = 'all'; month = mo === today().slice(0, 7) ? null : mo; rec?.abort(); render(); };
       rows = items.map((x) => row(x.label, '', x.cents, () => openEdit(x)));
       const q = document.createElement('q');
       q.textContent = db.lang === 'ar' ? 'خبز 50 دينار وحليب 120 دينار' : `pain 50 ${SPOKEN[cur()]} et lait 120 ${SPOKEN[cur()]}`;
       $('empty').replaceChildren('Rien de noté ce jour-là. Touchez le micro et dites par exemple : ', q);
     } else {
       const m = month || today().slice(0, 7);
-      items = db.items.filter((x) => x.day.startsWith(m));
+      items = inMonth(m);
       $('title').textContent = fmt(m + '-01', { month: 'long', year: 'numeric' });
       $('next').disabled = m >= today().slice(0, 7);
+      // Moyenne sur les jours écoulés depuis le premier achat noté du mois
+      const last = m === today().slice(0, 7) ? today() : shift(shiftMonth(m, 1) + '-01', -1);
+      const first = items.reduce((a, x) => (x.day < a ? x.day : a), last);
+      const days = +last.slice(8) - +first.slice(8) + 1, before = shiftMonth(m, -1);
+      $('st-avg').textContent = items.length ? money(cur() === 'DA' || cur() === 'FCFA' ? Math.round(sum(items) / days / 100) * 100 : Math.round(sum(items) / days)) : '–';
+      $('st-n').textContent = items.length;
+      $('st-prev-t').textContent = 'Total ' + date(before + '-01').toLocaleDateString('fr-FR', { month: 'long' });
+      $('st-prev').textContent = inMonth(before).length ? money(sum(inMonth(before))) : '–';
       rows = [...new Set(items.map((x) => x.day))].sort().reverse().map((d) => {
         const a = onDay(d);
         return row(dayName(d), a.map((x) => x.label).join(', '), sum(a), () => { tab = 'day'; day = d === today() ? null : d; render(); });
