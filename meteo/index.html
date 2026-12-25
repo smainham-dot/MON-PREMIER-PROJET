@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Météo Trajet — Baba Hassen & Belota</title>
+  <meta name="description" content="Météo locale et conseil scooter entre Baba Hassen et Belota (Staouéli).">
+  <meta name="theme-color" content="#12335c">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icone-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <meta name="apple-mobile-web-app-title" content="Météo Trajet">
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- Version figée : la même URL est gardée en cache par sw.js pour le mode hors-ligne. -->
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5/dist/index.global.js" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-ciel="soleil" data-moment="jour">
+  <div class="ciel" aria-hidden="true"><i class="astre"></i><i class="etoiles"></i><i class="nuages"></i><i class="gouttes"></i></div>
+
+  <header class="barre sticky top-0 z-20">
+    <div class="mx-auto flex max-w-6xl items-stretch gap-2 px-3 py-2 sm:px-5">
+      <nav class="onglets grid flex-1 grid-cols-3 gap-1" aria-label="Choix de la vue">
+        <button type="button" class="onglet" data-vue="baba">Baba Hassen</button>
+        <button type="button" class="onglet" data-vue="belota">Belota <span class="inline-block">(Staouéli)</span></button>
+        <button type="button" class="onglet" data-vue="comparer">Comparer</button>
+      </nav>
+      <button type="button" id="rafraichir" class="rafraichir" aria-label="Rafraîchir les données" title="Rafraîchir (R)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20.5 4.5V11H14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-6xl px-3 pt-3 pb-10 sm:px-5">
+    <h1 class="sr-only">Météo de Baba Hassen et Belota (Staouéli)</h1>
+    <p id="etat" class="etat" role="status"></p>
+    <div id="alerte" class="alerte" role="alert" hidden></div>
+
+    <div id="attente" class="verre attente">
+      <span class="spinner" aria-hidden="true"></span>
+      <p>Chargement de la météo…</p>
+    </div>
+
+    <div id="contenu" class="grid grid-cols-1 gap-4 lg:grid-cols-5" hidden>
+      <section class="verre trajet p-4 sm:p-6 lg:col-span-5" aria-labelledby="t-trajet">
+        <div id="trajet"></div>
+        <h3 class="sous-titre mt-5 mb-2">Prochaines 12 h</h3>
+        <div class="defile" tabindex="0" role="region" aria-label="Conditions de route heure par heure"><table id="trajet-heures" class="heures"></table></div>
+      </section>
+
+      <section id="hero" class="verre vue-ville p-4 sm:p-6 lg:col-span-3" aria-label="Conditions actuelles"></section>
+
+      <section class="verre vue-ville p-4 sm:p-6 lg:col-span-3" aria-labelledby="t-24h">
+        <h2 id="t-24h" class="titre mb-3">24 prochaines heures</h2>
+        <div class="defile" tabindex="0" role="region" aria-label="Prévisions heure par heure"><ol id="heures" class="flex gap-2 pb-2"></ol></div>
+      </section>
+
+      <section class="verre vue-ville p-4 sm:p-6 lg:col-span-2 lg:col-start-4 lg:row-span-2 lg:row-start-2" aria-labelledby="t-7j">
+        <h2 id="t-7j" class="titre mb-2">7 jours</h2>
+        <ol id="jours"></ol>
+      </section>
+
+      <section id="comparaison" class="verre vue-comparer p-4 sm:p-6 lg:col-span-5" aria-label="Comparaison des deux communes"></section>
+    </div>
+
+    <footer class="pied mt-6 text-center">
+      <p class="raccourcis"><kbd>←</kbd> <kbd>→</kbd> changer de ville · <kbd>C</kbd> comparer · <kbd>R</kbd> rafraîchir</p>
+      <p>Données <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · prévisions indicatives, la route reste seule juge.</p>
+    </footer>
+  </main>
+
+  <noscript><p class="verre attente">Cette application a besoin de JavaScript.</p></noscript>
+  <script src="app.js"></script>
+</body>
+</html>

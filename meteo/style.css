@@ -1,0 +1,126 @@
+/* Tailwind gère la mise en page (grilles, espacements) ; ici : ciel, verre, composants. */
+:root {
+  --haut: #1a5fa8; --milieu: #2f80c4; --bas: #6aa9cf;
+  --verre: rgb(8 26 52 / .46);
+  --trait: rgb(255 255 255 / .16);
+  --doux: rgb(255 255 255 / .78);
+  --vert: #4ade80; --orange: #fbb040; --rouge: #ff7a70; --gris: #b6c2d1;
+  color-scheme: dark;
+}
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100dvh; color: #fff; background: #12335c;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums; -webkit-tap-highlight-color: transparent;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ---------- Fond dynamique ---------- */
+body[data-ciel="nuages"] { --haut: #3d5a78; --milieu: #587a98; --bas: #8aa3b6; }
+body[data-ciel="brume"]  { --haut: #55656f; --milieu: #73858e; --bas: #98a6ab; }
+body[data-ciel="pluie"]  { --haut: #25394f; --milieu: #3a536b; --bas: #5b7488; }
+body[data-ciel="orage"]  { --haut: #1d2036; --milieu: #363a5c; --bas: #5a5677; }
+body[data-ciel="neige"]  { --haut: #4a6582; --milieu: #6d8ba8; --bas: #9db4c8; }
+body[data-moment="nuit"] { --haut: #060d22; --milieu: #0f2045; --bas: #27406e; --verre: rgb(14 28 60 / .55); }
+body[data-moment="nuit"]:is([data-ciel="nuages"], [data-ciel="brume"], [data-ciel="neige"]) { --haut: #0d1524; --milieu: #1b2a40; --bas: #35485f; }
+body[data-moment="nuit"]:is([data-ciel="pluie"], [data-ciel="orage"]) { --haut: #080d18; --milieu: #142031; --bas: #28384c; }
+
+.ciel { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(var(--haut), var(--milieu) 55%, var(--bas)); }
+.ciel i { position: absolute; opacity: 0; transition: opacity 1s; }
+.astre { width: 60vmax; height: 60vmax; top: -28vmax; right: -18vmax; border-radius: 50%; background: radial-gradient(circle, #ffe9a8 0 12%, rgb(255 205 100 / .5) 22%, transparent 66%); }
+body[data-ciel="soleil"] .astre { opacity: .9; }
+body[data-moment="nuit"] .astre { background: radial-gradient(circle, #eef3ff 0 6%, rgb(170 195 255 / .25) 9%, transparent 50%); }
+.etoiles { inset: 0; background-image: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 15%, #fff, transparent), radial-gradient(1.5px 1.5px at 45% 75%, #fff, transparent), radial-gradient(1px 1px at 88% 60%, #fff, transparent), radial-gradient(1px 1px at 8% 85%, #fff, transparent); background-size: 260px 260px; }
+body[data-moment="nuit"][data-ciel="soleil"] .etoiles { opacity: .7; }
+.nuages { inset: -10% -30%; background: radial-gradient(30% 16% at 25% 18%, rgb(255 255 255 / .34), transparent 70%), radial-gradient(34% 18% at 62% 30%, rgb(255 255 255 / .26), transparent 70%), radial-gradient(28% 14% at 85% 12%, rgb(255 255 255 / .3), transparent 70%); animation: derive 50s ease-in-out infinite alternate; }
+body:not([data-ciel="soleil"]) .nuages { opacity: 1; }
+body[data-moment="nuit"] .nuages { filter: brightness(.45); }
+.gouttes { inset: -20% -10%; background-image: linear-gradient(transparent 70%, rgb(210 230 255 / .55)), linear-gradient(transparent 60%, rgb(210 230 255 / .35)); background-size: 1.5px 34px, 1px 24px; background-repeat: repeat; mask-image: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 31px); transform: rotate(10deg); animation: pluie .7s linear infinite; }
+body:is([data-ciel="pluie"], [data-ciel="orage"]) .gouttes { opacity: .55; }
+@keyframes derive { to { transform: translateX(12%); } }
+@keyframes pluie { to { background-position: 0 340px, 0 240px; } }
+
+/* ---------- Verre ---------- */
+.verre { background: var(--verre); border: 1px solid var(--trait); border-radius: 24px; backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); min-width: 0; }
+.titre { font-size: 1.1rem; font-weight: 700; }
+.sous-titre { font-size: .9rem; font-weight: 600; color: var(--doux); }
+.doux { color: var(--doux); }
+
+/* ---------- Barre haute ---------- */
+.barre { background: rgb(6 20 42 / .6); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); padding-top: env(safe-area-inset-top); }
+.onglets { background: rgb(255 255 255 / .1); border-radius: 18px; padding: 4px; }
+.onglet { min-height: 48px; padding: 4px 6px; border-radius: 14px; border: 0; background: none; font-size: .92rem; font-weight: 650; line-height: 1.15; transition: background .2s; }
+.onglet[aria-current="true"] { background: #fff; color: #0d2a4d; }
+.rafraichir { display: grid; place-items: center; width: 56px; border: 0; border-radius: 18px; background: rgb(255 255 255 / .1); }
+@media (hover: hover) { .onglet:not([aria-current="true"]):hover, .rafraichir:hover { background: rgb(255 255 255 / .2); } }
+.rafraichir[aria-busy="true"] svg { animation: tour .9s linear infinite; }
+@keyframes tour { to { transform: rotate(1turn); } }
+
+.etat { min-height: 1.4em; margin: 0 4px 10px; font-size: .85rem; text-shadow: 0 1px 4px rgb(0 0 0 / .6); }
+.alerte { margin-bottom: 14px; padding: 12px 16px; border-radius: 16px; background: #5c1f1a; border: 1px solid var(--rouge); font-size: .95rem; }
+.attente { display: grid; justify-items: center; gap: 14px; padding: 64px 20px; text-align: center; }
+.spinner { width: 34px; height: 34px; border: 3px solid var(--trait); border-top-color: #fff; border-radius: 50%; animation: tour .9s linear infinite; }
+
+/* ---------- Trajet scooter ---------- */
+.n0 { --niveau: var(--vert); } .n1 { --niveau: var(--orange); } .n2 { --niveau: var(--rouge); } .nx { --niveau: var(--gris); }
+.badge { display: inline-flex; align-items: center; gap: 10px; padding: 10px 18px 10px 12px; border-radius: 99px; background: var(--niveau); color: #10141c; font-size: 1.05rem; font-weight: 750; line-height: 1.2; }
+.signe { display: inline-grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--niveau); color: #10141c; font-weight: 800; font-size: .95rem; line-height: 1; }
+.badge .signe { background: #10141c; color: var(--niveau); }
+.mesure dt { font-size: .82rem; color: var(--doux); }
+.mesure dd { margin: 0; font-size: 1.6rem; font-weight: 700; line-height: 1.15; }
+.mesure small { font-size: .85rem; font-weight: 500; color: var(--doux); }
+.conseil { font-size: 1.02rem; line-height: 1.5; max-width: 65ch; }
+.fenetre { background: rgb(255 255 255 / .1); border-radius: 16px; padding: 12px 16px; }
+
+.defile { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / .35) transparent; -webkit-overflow-scrolling: touch; }
+.heures { border-collapse: separate; border-spacing: 4px 0; width: 100%; text-align: center; }
+.heures th, .heures td { padding: 6px 2px; min-width: 52px; }
+.heures thead th { font-weight: 700; font-size: .95rem; }
+.heures tbody th { position: sticky; left: 0; z-index: 1; min-width: 88px; padding: 6px 10px; text-align: left; font-size: .85rem; font-weight: 600; line-height: 1.15; background: #14304f; }
+body[data-moment="nuit"] .heures tbody th { background: #14244a; }
+.heures tbody th small { display: block; font-weight: 400; color: var(--doux); }
+.heures tbody td { font-size: 1.05rem; font-weight: 600; background: rgb(255 255 255 / .06); }
+.heures tbody tr:first-child td { border-radius: 12px 12px 0 0; border-top: 4px solid var(--niveau); padding-top: 8px; }
+.heures tbody tr:last-child td { border-radius: 0 0 12px 12px; }
+.heures tbody tr:first-child th { border-radius: 12px 12px 0 0; } .heures tbody tr:last-child th { border-radius: 0 0 12px 12px; }
+.heures .fort { color: var(--rouge); } .heures .moyen { color: var(--orange); }
+
+/* ---------- Ville ---------- */
+#hero svg { flex-shrink: 1; min-width: 84px; }
+.degres { font-size: clamp(4.2rem, 17vw, 6.2rem); font-weight: 250; line-height: .95; letter-spacing: -.04em; }
+.tuile { background: rgb(255 255 255 / .09); border-radius: 16px; padding: 12px 14px; min-width: 0; }
+.tuile dt { font-size: .82rem; color: var(--doux); }
+.tuile dd { margin: 2px 0 0; font-size: 1.3rem; font-weight: 700; line-height: 1.2; }
+.tuile dd small { font-size: .8rem; font-weight: 500; color: var(--doux); }
+.fleche { display: inline-block; }
+.heure { flex: 0 0 82px; display: grid; justify-items: center; gap: 4px; padding: 12px 4px; border-radius: 16px; background: rgb(255 255 255 / .08); }
+.heure b { font-size: 1.25rem; }
+.heure span { font-size: .84rem; }
+.jour { display: grid; grid-template-columns: 3.4rem 34px 1fr; align-items: center; gap: 4px 10px; padding: 10px 0; border-top: 1px solid var(--trait); }
+.jour:first-child { border-top: 0; }
+.jour-infos { grid-column: 3; display: flex; gap: 14px; font-size: .84rem; color: var(--doux); }
+.thermo { display: grid; grid-template-columns: 2.2rem 1fr 2.2rem; align-items: center; gap: 8px; font-weight: 650; }
+.thermo span:last-child { text-align: right; }
+.piste { position: relative; height: 7px; border-radius: 9px; background: rgb(255 255 255 / .16); }
+.piste i { position: absolute; inset-block: 0; border-radius: 9px; min-width: 7px; background: linear-gradient(90deg, #7cc4f5, #ffd166); }
+
+/* ---------- Comparaison ---------- */
+.compare { width: 100%; border-collapse: collapse; }
+.compare th, .compare td { padding: 11px 6px; text-align: right; border-top: 1px solid var(--trait); }
+.compare thead th { border-top: 0; font-size: .85rem; color: var(--doux); font-weight: 600; vertical-align: bottom; }
+.compare th:first-child { text-align: left; font-weight: 600; font-size: .92rem; }
+.compare td { font-size: 1.05rem; font-weight: 650; white-space: nowrap; }
+.compare td:last-child { color: #ffe08a; }
+.compare small { font-size: .75rem; font-weight: 500; color: var(--doux); }
+
+.pied { font-size: .82rem; line-height: 1.9; text-shadow: 0 1px 4px rgb(0 0 0 / .6); }
+.pied a { text-decoration: underline; }
+.raccourcis { display: none; }
+@media (hover: hover) and (min-width: 768px) { .raccourcis { display: block; } }
+kbd { display: inline-block; min-width: 1.7em; padding: 0 5px; border-radius: 6px; background: rgb(0 0 0 / .35); font: inherit; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nuages, .gouttes { animation: none; }
+  .ciel i, .onglet { transition: none; }
+}
