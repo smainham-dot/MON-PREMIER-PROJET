@@ -1,0 +1,65 @@
+{
+  "expo": {
+    "name": "Fréquence 432",
+    "slug": "frequence-432",
+    "scheme": "frequence432",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#0F1516",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "bundleIdentifier": "com.frequence432.app",
+      "supportsTablet": true,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "fr",
+        "UIFileSharingEnabled": true,
+        "LSSupportsOpeningDocumentsInPlace": true
+      }
+    },
+    "android": {
+      "package": "com.frequence432.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F1516",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
+      ]
+    },
+    "plugins": [
+      "expo-dev-client",
+      "expo-system-ui",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "minSdkVersion": 26,
+            "buildArchs": ["arm64-v8a", "armeabi-v7a", "x86_64"]
+          }
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Fréquence 432 n’enregistre jamais de son : le micro n’est pas utilisé.",
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Fréquence 432 n’utilise pas vos photos.",
+          "savePhotosPermission": "Fréquence 432 n’ajoute rien à vos photos.",
+          "granularPermissions": ["audio"]
+        }
+      ]
+    ]
+  }
+}
