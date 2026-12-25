@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Chef & Courses</title>
+  <meta name="description" content="Planifiez vos repas, cuisinez étape par étape et obtenez votre liste de courses.">
+  <meta name="theme-color" content="#f6efdf">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icone-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <link rel="preload" href="police.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="barre">
+    <a class="marque" href="#recettes">Chef <span>&amp;</span> Courses</a>
+    <nav class="onglets" aria-label="Navigation principale">
+      <a href="#recettes" data-onglet="recettes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a8 8 0 0 1-5 7.4V20H9v-1.6A8 8 0 0 1 4 11ZM8.500 7.500c0-1.500 1.500-1.500 1.500-3M13 7.500c0-1.500 1.500-1.500 1.500-3"/></svg>Recettes</a>
+      <a href="#planning" data-onglet="planning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10.500h16M8.500 3.500V7M15.500 3.500V7M8 14h3M13 17h3"/></svg>Planning</a>
+      <a href="#courses" data-onglet="courses"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 9.500h17L18.500 20h-13zM8 9.500 11 4M16 9.500 13 4M9.500 13v3.500M14.500 13v3.500"/></svg>Courses<b class="pastille" id="pastille" hidden></b></a>
+      <a href="#frigo" data-onglet="frigo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM6 10h12M9 6v1.500M9 13v3"/></svg>Frigo</a>
+    </nav>
+    <button class="bouton-donnees" type="button" data-act="donnees"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4v12M4.500 12.500 8 16l3.500-3.500M16 20V8M12.500 11.500 16 8l3.500 3.500"/></svg><span>Mes données</span></button>
+  </header>
+  <main id="vue" tabindex="-1"></main>
+  <dialog id="dialogue"></dialog>
+  <div id="annonce" role="status" aria-live="polite"></div>
+  <input type="file" id="fichier" accept="application/json,.json" hidden>
+  <noscript>Cette application a besoin de JavaScript pour fonctionner.</noscript>
+  <script src="recettes.js"></script>
+  <script src="courses.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

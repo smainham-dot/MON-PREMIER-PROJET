@@ -1,0 +1,22 @@
+{
+  "name": "Chef & Courses",
+  "short_name": "Chef & Courses",
+  "description": "Planifiez vos repas, cuisinez étape par étape et obtenez votre liste de courses.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6efdf",
+  "theme_color": "#f6efdf",
+  "categories": ["food", "lifestyle"],
+  "icons": [
+    { "src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ma liste de courses", "url": "./#courses" },
+    { "name": "Menu de la semaine", "url": "./#planning" }
+  ]
+}
