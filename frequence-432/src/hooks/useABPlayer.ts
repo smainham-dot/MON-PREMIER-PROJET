@@ -126,17 +126,11 @@ export function useABPlayer(options: {
     [converted, convertedUri, original, side, timeScale],
   );
 
-  const pauseAll = useCallback(() => {
-    original.pause();
-    converted.pause();
-  }, [original, converted]);
-
   return {
     side,
     select,
     togglePlayback,
     seek,
-    pauseAll,
     isPlaying: status.playing,
     isLoaded: status.isLoaded,
     position: status.currentTime,

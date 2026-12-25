@@ -6,7 +6,7 @@ Application Android et iOS (Expo, TypeScript) qui convertit des fichiers audio d
 
 ## Installation
 
-Prérequis : Node 22.18 ou plus récent, puis Android Studio (SDK et NDK) pour Android, ou Xcode et CocoaPods sur un Mac pour iOS.
+Prérequis : Node 22.18 ou plus récent, puis JDK 17 et Android Studio (SDK et NDK) pour Android, ou Xcode et CocoaPods sur un Mac pour iOS.
 
 ```bash
 cd frequence-432
