@@ -1,12 +1,12 @@
 {
-  "name": "Mes achats",
-  "short_name": "Mes achats",
-  "description": "Dites vos achats, l'app fait le total du jour.",
+  "name": "Mes Achats",
+  "short_name": "Mes Achats",
+  "description": "Dictez vos dépenses, l'app fait le total du jour et le bilan du mois.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#ffd02e",
+  "background_color": "#ffffff",
   "theme_color": "#ffd02e",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

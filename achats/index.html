@@ -3,132 +3,165 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mes achats</title>
-<meta name="description" content="Dites vos achats à voix haute, en français, en arabe ou en darija, l'app note les montants et fait le total du jour.">
+<title>Mes Achats</title>
+<meta name="description" content="Dictez vos dépenses, l'app fait le total du jour et le bilan du mois.">
 <meta name="theme-color" content="#ffd02e">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Mes achats">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Mes Achats">
+<link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<style>
-:root{--field:#ffd02e;--ink:#1c1a14;--paper:#fff;--soft:#6a6452;--line:#ddd8c8;--red:#d6281f}
-@media(prefers-color-scheme:dark){:root{--paper:#26231b;--line:#474232;--soft:#b9b19a;--ptext:#f6f1e2}}
-*{box-sizing:border-box;min-width:0}
-[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:var(--field);color:var(--ink);font:17px/1.4 system-ui,-apple-system,Roboto,sans-serif;overflow-x:hidden}
-button,input,select{font:inherit;color:inherit}
-button{background:none;border:0;min-height:44px;min-width:44px;cursor:pointer;touch-action:manipulation}
-:focus-visible{outline:3px solid currentColor;outline-offset:2px}
-#app{max-width:560px;min-height:100%;margin:auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 16px 0}
-nav{display:flex;gap:20px;align-items:center}
-nav button{font-weight:600;padding:0;border-bottom:3px solid transparent}
-nav button[aria-selected=true]{border-color:var(--ink)}
-nav #open-set{margin-left:auto}
-.day{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
-.day h1{font-size:20px;margin:0;text-align:center}
-.day button{font-size:28px;line-height:1}
-.day button:disabled{opacity:.25}
-.total{font-size:clamp(44px,17vw,88px);font-weight:800;letter-spacing:-.04em;line-height:1.05;text-align:center;margin:0 0 6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.total.long{font-size:clamp(34px,11vw,60px)}
-.kind{text-align:center;margin:6px 0 0;font-weight:600}
-#to-month{display:block;margin:0 auto 10px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
-#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 18px;text-align:center}
-#stats div{display:flex;flex-direction:column;justify-content:space-between}
-#stats dt{font-size:14px}#stats dd{margin:0;font-weight:700;overflow-wrap:anywhere}
-/* le ticket de caisse */
-.ticket{background:var(--paper);color:var(--ptext,var(--ink));padding:8px 18px 26px;margin-bottom:24px;
- --z:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50%/16px 100%;-webkit-mask:var(--z);mask:var(--z)}
-.ticket ul{list-style:none;margin:0;padding:0}
-.ticket li+li{border-top:1px dashed var(--line)}
-.row{width:100%;display:flex;gap:14px;align-items:baseline;text-align:left;padding:12px 0}
-.row span{flex:1;overflow-wrap:anywhere}
-.row b{font-variant-numeric:tabular-nums;white-space:nowrap}
-.row small{display:block;color:var(--soft);font-size:14px}
-.empty{padding:18px 0 8px;margin:0}
-.empty q{font-weight:700}
-.dock{position:sticky;bottom:0;margin:auto -16px 0;padding:12px 16px max(14px,env(safe-area-inset-bottom));background:var(--field);text-align:center}
-#msg{min-height:24px;margin:0 0 8px;overflow-wrap:anywhere}
-#msg button{font-weight:700;text-decoration:underline;padding:0 8px}
-#mic{width:88px;height:88px;border-radius:50%;background:var(--ink);color:#fff}
-#mic svg{width:40px;display:block;margin:auto}
-#mic.on{background:var(--red);animation:p 1.2s infinite}
-@keyframes p{0%{box-shadow:0 0 0 0 #d6281f99}100%{box-shadow:0 0 0 26px #d6281f00}}
-@media(prefers-reduced-motion:reduce){#mic.on{animation:none;box-shadow:0 0 0 8px #d6281f66}}
-#lang{display:inline-flex;border:2px solid var(--ink);border-radius:24px;overflow:hidden;margin-bottom:12px}
-#lang button{padding:0 18px;font-weight:600}
-#lang button[aria-pressed=true]{background:var(--ink);color:#fff}
-#install{display:block;width:100%;background:var(--ink);color:#fff;border-radius:8px;font-weight:600;margin-top:10px}
-#ios{background:#fff;color:#1c1a14;border-radius:8px;padding:10px 14px;margin:10px 0 0;font-size:15px}
-.row span,.empty q{unicode-bidi:plaintext}
-#type{display:flex;gap:8px;margin-top:12px}
-#type input,dialog input,dialog select{flex:1;width:100%;min-height:48px;border:2px solid var(--ink);border-radius:8px;padding:0 12px;background:#fff;color:#1c1a14}
-#type button,.main{background:var(--ink);color:#fff;border-radius:8px;padding:0 16px;font-weight:600}
-dialog{border:0;border-radius:14px;padding:20px;width:min(92vw,420px);background:#fff;color:#1c1a14}
-dialog::backdrop{background:#0009}
-dialog h2{margin:0 0 12px;font-size:22px}
-dialog label{display:block;margin-bottom:14px;font-weight:600}
-dialog label.chk{display:flex;gap:12px;align-items:center;min-height:44px}
-dialog .chk input{flex:none;width:24px;min-height:24px}
-dialog p{font-size:15px;color:#5d5746}
-.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
-.del{color:var(--red);font-weight:600;margin-right:auto}
-</style>
+<script>try { const t = JSON.parse(localStorage.getItem('mes-achats-v1'))?.theme; if (t === 'clair' || t === 'sombre') document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div id="app">
-  <nav role="tablist">
-    <button role="tab" id="tab-day" aria-selected="true">Ma journée</button>
-    <button role="tab" id="tab-all" aria-selected="false">Mon mois</button>
-    <button id="open-set">Réglages</button>
-  </nav>
+<!-- Icônes -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-alimentation" viewBox="0 0 24 24"><path d="M3 9h18l-2 11H5L3 9Zm4 0 4-6m6 6-4-6M9 13v3m6-3v3"/></symbol>
+  <symbol id="i-cafe" viewBox="0 0 24 24"><path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17M8 3v2m5-2v2"/></symbol>
+  <symbol id="i-transport" viewBox="0 0 24 24"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M8 17.5h6c0-3 1-4.5 3-5.5L15 5h-3M3 12h7l1.5 5.5"/></symbol>
+  <symbol id="i-maison" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7v9H4v-9Zm6 9v-6h4v6"/></symbol>
+  <symbol id="i-sante" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3Z"/></symbol>
+  <symbol id="i-divers" viewBox="0 0 24 24"><path d="M3 3h9l9 9-9 9-9-9V3Zm5 5h.01"/></symbol>
+  <symbol id="i-micro" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+  <symbol id="i-clavier" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12h.01M10 12h.01M14 12h.01M18 12h.01M8 15.5h8"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16v4Zm9-13 4 4"/></symbol>
+  <symbol id="i-poubelle" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></symbol>
+  <symbol id="i-calendrier" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 2.5V7m8-4.5V7"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-droite" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-jour" viewBox="0 0 24 24"><path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21V3Zm4 5h6m-6 4h6"/></symbol>
+  <symbol id="i-bilan" viewBox="0 0 24 24"><path d="M5 20v-7m7 7V4m7 16V9"/></symbol>
+  <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9"/><circle cx="15.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></symbol>
+  <symbol id="i-croix" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+</svg>
 
-  <button id="install" hidden>Installer sur l'écran d'accueil</button>
-  <p id="ios" hidden>Pour installer l'app : dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».</p>
+<nav id="onglets" aria-label="Navigation principale">
+  <button data-vue="jour"><svg class="ic"><use href="#i-jour"/></svg>Aujourd'hui</button>
+  <button data-vue="bilan"><svg class="ic"><use href="#i-bilan"/></svg>Bilan</button>
+  <button data-vue="reglages"><svg class="ic"><use href="#i-reglages"/></svg>Réglages</button>
+</nav>
 
-  <main>
-    <div class="day">
-      <button id="prev" aria-label="Précédent">‹</button>
-      <h1 id="title"></h1>
-      <button id="next" aria-label="Suivant">›</button>
+<main>
+  <p class="demo" id="demo" hidden>Des exemples sont affichés. <button id="demo-retirer">Les retirer</button></p>
+
+  <!-- Aujourd'hui -->
+  <section id="vue-jour">
+    <header class="ticket">
+      <div class="periode">
+        <button id="j-prec" class="rond" aria-label="Jour précédent"><svg class="ic"><use href="#i-gauche"/></svg></button>
+        <h1 id="j-titre"></h1>
+        <label class="rond" title="Choisir une date"><svg class="ic" aria-hidden="true"><use href="#i-calendrier"/></svg><input type="date" id="j-date" aria-label="Choisir une date"></label>
+        <button id="j-suiv" class="rond" aria-label="Jour suivant"><svg class="ic"><use href="#i-droite"/></svg></button>
+      </div>
+      <p class="total" id="j-total"></p>
+      <p class="sous" id="j-sous"></p>
+      <div id="j-budget" hidden><div class="jauge"><i></i></div><p></p></div>
+    </header>
+    <ul class="achats" id="j-liste" aria-label="Achats du jour"></ul>
+    <div class="vide" id="j-vide"><p id="j-vide-titre"></p><p>Touchez le micro et dites par exemple :<br><q id="j-exemple"></q></p></div>
+    <div id="dock">
+      <button id="micro" aria-label="Dicter un achat"><svg class="ic"><use href="#i-micro"/></svg></button>
+      <button id="ecrire"><svg class="ic"><use href="#i-clavier"/></svg>Écrire</button>
     </div>
-    <p class="kind" id="kind"></p>
-    <div class="total" id="total"></div>
-    <button id="to-month"></button>
-    <dl id="stats"><div><dt>Moyenne par jour</dt><dd id="st-avg"></dd></div><div><dt>Achats notés</dt><dd id="st-n"></dd></div><div><dt id="st-prev-t"></dt><dd id="st-prev"></dd></div></dl>
-    <div class="ticket">
-      <ul id="list"></ul>
-      <p class="empty" id="empty"></p>
+  </section>
+
+  <!-- Bilan -->
+  <section id="vue-bilan" hidden>
+    <header class="ticket">
+      <div class="periode">
+        <button id="m-prec" class="rond" aria-label="Mois précédent"><svg class="ic"><use href="#i-gauche"/></svg></button>
+        <h1 id="m-titre"></h1>
+        <button id="m-suiv" class="rond" aria-label="Mois suivant"><svg class="ic"><use href="#i-droite"/></svg></button>
+      </div>
+      <p class="total" id="m-total"></p>
+      <p class="sous" id="m-compare"></p>
+      <div id="m-budget" hidden><div class="jauge"><i></i></div><p></p></div>
+    </header>
+    <div class="vide" id="m-vide" hidden><p>Aucune dépense notée ce mois-ci.</p></div>
+    <div id="m-corps">
+      <dl class="chiffres">
+        <div><dt>Moyenne par jour</dt><dd id="k-moy"></dd><dd class="note" id="k-moy-note"></dd></div>
+        <div><dt>Dépense la plus élevée</dt><dd id="k-max"></dd><dd class="note" id="k-max-note" dir="auto"></dd></div>
+        <div><dt>Nombre d'achats</dt><dd id="k-nb"></dd><dd class="note" id="k-nb-note"></dd></div>
+      </dl>
+      <div class="cols">
+        <section class="bloc" aria-labelledby="t-cat"><h2 id="t-cat">Par catégorie</h2><ul id="m-cats"></ul></section>
+        <section class="bloc" aria-labelledby="t-jours"><h2 id="t-jours">Jour par jour</h2>
+          <div id="graphe" role="slider" tabindex="0" aria-label="Jour affiché" aria-valuemin="1"></div>
+          <p id="g-lecture"><span></span><button id="g-ouvrir">Voir ce jour</button></p>
+        </section>
+      </div>
+      <section class="bloc" aria-labelledby="t-liste"><h2 id="t-liste">Tous les achats</h2>
+        <div class="filtres">
+          <input type="search" id="f-texte" placeholder="Rechercher un achat" aria-label="Rechercher un achat" autocomplete="off">
+          <select id="f-cat" aria-label="Filtrer par catégorie"></select>
+        </div>
+        <p id="f-resume" role="status"></p>
+        <div id="m-liste"></div>
+      </section>
     </div>
-  </main>
+  </section>
 
-  <div class="dock" id="dock">
-    <p id="msg" role="status"></p>
-    <div id="lang" role="group" aria-label="Langue parlée"><button data-lang="fr" lang="fr">Français</button><button data-lang="ar" lang="ar">العربية / دارجة</button></div><br>
-    <button id="mic" aria-label="Parler" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button>
-    <form id="type"><input id="text" aria-label="Écrire un achat" dir="auto" placeholder="Ou écrire : pain 50" autocomplete="off" enterkeyhint="done"><button>Ajouter</button></form>
-  </div>
-</div>
+  <!-- Réglages -->
+  <section id="vue-reglages" hidden>
+    <h1>Réglages</h1>
+    <button id="installer" class="plein" hidden>Installer sur l'écran d'accueil</button>
+    <p id="ios" class="aide" hidden>Pour installer l'app : dans Safari, touchez Partager, puis « Sur l'écran d'accueil ».</p>
 
-<dialog id="edit"><form id="edit-form">
-  <h2>Modifier l'achat</h2>
-  <label>Achat<input id="e-label" dir="auto" required maxlength="80"></label>
-  <label>Montant<input id="e-amount" inputmode="decimal" required></label>
-  <label>Jour<input id="e-day" type="date" required></label>
-  <div class="acts"><button type="button" class="del" id="e-del">Supprimer</button><button type="button" data-close>Annuler</button><button class="main">Enregistrer</button></div>
+    <h2>Budget</h2>
+    <label class="ligne">Budget du mois<input id="r-mois" inputmode="decimal" placeholder="Aucun" autocomplete="off"></label>
+    <div id="r-budget" hidden><div class="jauge"><i></i></div><p></p></div>
+    <label class="ligne">Budget par jour<input id="r-jour" inputmode="decimal" placeholder="Aucun" autocomplete="off"></label>
+    <p class="aide">Laissez vide pour ne pas fixer de budget.</p>
+
+    <h2>Dictée</h2>
+    <label class="ligne">Langue parlée<select id="r-langue"><option value="fr">Français</option><option value="ar">Arabe / darija</option></select></label>
+    <label class="ligne">Lire le total à voix haute<input type="checkbox" id="r-voix"></label>
+    <label class="ligne" id="r-cent-l">Si je ne dis pas « dinar »<select id="r-cent"><option value="">1000 = 1000 DA</option><option value="1">1000 = 10 DA</option></select></label>
+
+    <h2>Affichage</h2>
+    <label class="ligne">Thème<select id="r-theme"><option value="">Automatique</option><option value="clair">Clair</option><option value="sombre">Sombre</option></select></label>
+    <label class="ligne">Monnaie<select id="r-monnaie"><option value="DA">Dinar (DA)</option><option value="€">Euro (€)</option><option value="FCFA">Franc CFA (FCFA)</option><option value="DH">Dirham (DH)</option><option value="$">Dollar ($)</option></select></label>
+
+    <h2>Mes données</h2>
+    <p class="aide">Vos achats restent dans ce navigateur, sur cet appareil. Si vous effacez ses données, ils sont perdus : faites une sauvegarde de temps en temps.</p>
+    <div class="boutons">
+      <button id="d-csv">Exporter en CSV (Excel)</button>
+      <button id="d-json">Sauvegarder (JSON)</button>
+      <button id="d-restaurer">Restaurer (JSON)</button>
+      <button id="d-exemples">Charger des exemples</button>
+      <button id="d-effacer" class="danger">Effacer les données</button>
+    </div>
+    <input type="file" id="d-fichier" accept=".json,application/json" hidden>
+  </section>
+</main>
+
+<p id="avis" role="status"></p>
+
+<dialog id="ecoute" aria-labelledby="e-titre">
+  <h2 id="e-titre">Je vous écoute...</h2>
+  <p id="e-texte" dir="auto" aria-live="polite"></p>
+  <button id="e-stop" aria-label="Arrêter l'écoute"><i></i></button>
+  <p aria-hidden="true">Touchez pour arrêter</p>
+  <button id="e-annuler">Annuler</button>
+</dialog>
+
+<dialog id="fiche" aria-labelledby="f-titre"><form id="f-form" novalidate>
+  <h2 id="f-titre"></h2>
+  <p id="f-note" hidden></p>
+  <div id="f-lignes"></div>
+  <label>Date<input type="date" id="f-date" required></label>
+  <div class="actions"><button type="button" id="f-annuler">Annuler</button><button class="plein">Valider</button></div>
 </form></dialog>
 
-<dialog id="set">
-  <h2>Réglages</h2>
-  <label>Monnaie<select id="s-cur"><option value="DA">Dinar algérien (DA)</option><option value="€">Euro (€)</option><option value="FCFA">Franc CFA (FCFA)</option><option value="DH">Dirham (DH)</option><option value="$">Dollar ($)</option></select></label>
-  <label id="unit">Si je ne dis pas « dinar »<select id="s-cent"><option value="">1000 veut dire 1000 DA</option><option value="1">1000 veut dire 10 DA</option></select></label>
-  <label class="chk"><input type="checkbox" id="s-voice">Me lire le total à voix haute</label>
-  <p>Vos dépenses restent dans ce téléphone. Si vous effacez les données du navigateur, elles sont perdues : exportez-les de temps en temps.</p>
-  <div class="acts"><button id="export">Exporter (tableur)</button><button class="main" data-close>Fermer</button></div>
+<dialog id="confirme" aria-labelledby="c-titre">
+  <h2 id="c-titre"></h2><p id="c-texte"></p>
+  <div class="actions" id="c-actions"></div>
 </dialog>
 
 <script src="parse.js"></script>
+<script src="categories.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

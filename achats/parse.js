@@ -157,6 +157,8 @@
       if (!article && v > 0) found.push({ v, cur, sure, i: T[k].i, e: T[j - 1].e });
       k = Math.max(j, k + 1);
     }
+    // « 2 pains » tout court : en dinars, un petit nombre en tête est une quantité, pas un prix.
+    if (dz && !centimes) found = found.filter((a) => a.sure || a.v >= 10 || clean(s.slice(0, a.i)) || !clean(s.slice(a.e)));
     // Avec une devise dans la phrase, les autres nombres sont des quantités (« 6 œufs 3 euros »).
     if (found.some((a) => a.sure)) found = found.filter((a) => a.sure);
     else if (found.length && !clean(s.slice(found[found.length - 1].e))) {
