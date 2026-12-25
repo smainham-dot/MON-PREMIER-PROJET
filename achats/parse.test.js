@@ -57,6 +57,11 @@ const dz = {
   'essence vingt mille francs': 'Essence=20000',
   'tissu un million de centimes': 'Tissu=1000000',
   'خبز': '',
+  '2 pains': '',
+  '2 pains et lait 120': '2 pains et lait=12000',
+  'essence deux mille dinars': 'Essence=200000',
+  'café 150 da et sandwich 400 dinars': 'Café=15000|Sandwich=40000',
+  '3 kg de pommes 450': '3 kg de pommes=45000',
 };
 const check = (list, o) => { for (const [t, want] of Object.entries(list)) assert.strictEqual(parse(t, o).items.map((x) => x.label + '=' + x.cents).join('|'), want, t); };
 check(dz, { dz: true });
@@ -66,4 +71,5 @@ assert.strictEqual(parse('أول أمس خبز 50 دينار').daysAgo, 2);
 assert.strictEqual(parse('hier restaurant 30 euros').daysAgo, 1);
 assert.strictEqual(parse('avant-hier pain 3 euros').daysAgo, 2);
 assert.strictEqual(parse('pain 2 euros café').rest, 'Café');
+assert.strictEqual(parse('2 pains', { dz: true }).rest, '2 pains');
 console.log(Object.keys({ ...cases, ...dz }).length + ' phrases OK');
